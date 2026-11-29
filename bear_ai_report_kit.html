@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>AI 個人財務報表包｜Bear.saving</title>
+  <meta name="description" content="把明細丟給 AI，30 秒看懂錢花去哪。填幾個數字，自動產生明細分類、資產表、收入表、壓力測試四組 AI 指令。">
+  <meta property="og:title" content="AI 個人財務報表包｜Bear.saving">
+  <meta property="og:description" content="把明細丟給 AI，30 秒看懂錢花去哪。四組指令一鍵複製。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bearsavingtw-art.github.io/bear-links/bear_ai_report_kit.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fcfbf9; --surface: #ffffff; --warm: #fdf9f5; --text: #5a4d41; --muted: #7d7166;
+      --accent: #b08d85; --accent-deep: #8c6a62; --accent-soft: #f5eeeb; --line: #ece6e1; --gold: #c49a5c;
+      --need: #5fae8a; --want: #e6a23c; --forgot: #e5484d;
+      --shadow: 0 12px 35px rgba(90, 77, 65, 0.07);
+      --sans: Montserrat, "Noto Serif TC", serif;
+      --serif: "Playfair Display", "Noto Serif TC", serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    .topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: center; height: 56px; padding: 0 20px; background: var(--surface); box-shadow: 0 1px 0 var(--line); }
+    .topbar a { color: var(--text); text-decoration: none; }
+    .back { position: absolute; left: 20px; font-size: 13px; color: var(--muted) !important; }
+    .brand { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+    main { width: min(480px, calc(100% - 32px)); margin: 32px auto 56px; }
+    .card { padding: 30px 24px 26px; background: var(--surface); border-radius: 22px; box-shadow: var(--shadow); margin-bottom: 18px; }
+    .head { text-align: center; }
+    .eyebrow { margin: 0 0 4px; font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--accent-deep); }
+    h1 { margin: 0; font-family: var(--serif); font-size: clamp(26px, 7vw, 32px); font-weight: 700; line-height: 1.3; letter-spacing: .03em; }
+    .lead { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+    .tags { display: flex; justify-content: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+    .tag { font-size: 12px; font-weight: 700; color: #fff; padding: 3px 12px; border-radius: 999px; }
+    h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font-family: var(--serif); font-size: 19px; }
+    h2 .no { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: #fff; font: 700 13px var(--sans); flex: none; transform: translateY(-2px); }
+    h2 .en { font-style: italic; font-weight: 400; font-size: 14px; color: var(--accent); }
+    .sec-hint { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+    ol.steps { margin: 0; padding-left: 20px; font-size: 14px; }
+    ol.steps li { margin-bottom: 8px; }
+    ol.steps b { color: var(--accent-deep); }
+    .row { margin-bottom: 14px; }
+    .label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .hint { display: block; font-size: 12px; color: var(--muted); margin: -2px 0 6px; }
+    .grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px 10px; }
+    .box { position: relative; min-width: 0; }
+    .box input, select { width: 100%; min-width: 0; padding: 10px 40px 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--warm); color: var(--text); font: 500 16px var(--sans); outline: none; }
+    select { padding-right: 12px; appearance: none; }
+    .box input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .box .u { position: absolute; right: 12px; bottom: 12px; font-size: 12px; color: var(--muted); pointer-events: none; }
+    .box small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .months { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 6px; }
+    .months label { position: relative; text-align: center; font-size: 13px; padding: 7px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--warm); cursor: pointer; user-select: none; }
+    .months input { position: absolute; opacity: 0; pointer-events: none; }
+    .months label.on { background: var(--want); border-color: var(--want); color: #fff; font-weight: 700; }
+    .stats { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; margin-top: 6px; }
+    .stat { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; text-align: center; }
+    .stat .k { font-size: 12px; color: var(--muted); }
+    .stat .v { font-family: var(--serif); font-size: 24px; font-weight: 700; color: var(--accent-deep); line-height: 1.3; }
+    .stat .s { font-size: 12px; color: var(--muted); }
+    .prompt { position: relative; margin-top: 10px; }
+    .prompt pre { margin: 0; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word; padding: 14px 14px 14px; background: var(--warm); border: 1px dashed var(--accent); border-radius: 14px; font: 13px/1.7 "Noto Serif TC", serif; color: var(--text); }
+    .copy { display: block; width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius: 999px; background: var(--text); color: #fff; font: 700 15px var(--sans); cursor: pointer; }
+    .copy.done { background: var(--need); }
+    .note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+    .check { list-style: none; margin: 0; padding: 0; }
+    .check li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+    .check li:first-child { border-top: 0; }
+    .check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--need); flex: none; }
+    .warn { background: #fdf1f0; border-radius: 14px; padding: 12px 14px; font-size: 13px; }
+    .warn b { color: var(--forgot); }
+    footer { text-align: center; font-size: 12px; color: var(--muted); }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: #fff; font-size: 13px; padding: 8px 18px; border-radius: 999px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="https://bearsavingtw-art.github.io/bear-links/tools.html">← 工具</a>
+    <a class="brand" href="https://bearsavingtw-art.github.io/bear-links/">Bear.saving</a>
+  </header>
+
+  <main>
+    <section class="card head">
+      <p class="eyebrow">AI Money Report Kit</p>
+      <h1>AI 個人財務報表包</h1>
+      <p class="lead">把明細丟給 AI，30 秒看懂錢花去哪。<br>填幾個數字，下面四組指令會自動帶入，按一下就能複製。</p>
+      <div class="tags"><span class="tag" style="background:var(--need)">必要</span><span class="tag" style="background:var(--want)">想要</span><span class="tag" style="background:var(--forgot)">忘記在付的</span></div>
+    </section>
+
+    <section class="card">
+      <h2>開始前 <span class="en">Before you start</span></h2>
+      <ol class="steps">
+        <li>到網銀／信用卡 App 下載<b>一個月的明細</b>（PDF、Excel 或截圖都可以）。</li>
+        <li>先把<b>帳號、卡號、姓名、身分證字號</b>遮掉或刪掉。</li>
+        <li>在你常用的 AI（ChatGPT、Claude、Gemini…）開一個<b>「我的財務」專案</b>，把下面的「專案說明」貼進去，以後每個月都在這個專案裡做。</li>
+      </ol>
+      <div class="prompt"><pre id="p0"></pre></div>
+      <button class="copy" data-for="p0">複製專案說明</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">1</span>明細分類 <span class="en">Where did it go?</span></h2>
+      <p class="sec-hint">把指令和明細一起丟給 AI，它會分成三類、算出占比，抓出最容易砍的錢坑。</p>
+      <div class="row">
+        <label class="label" for="month">這份明細是哪個月？</label>
+        <select id="month"></select>
+      </div>
+      <div class="prompt"><pre id="p1"></pre></div>
+      <button class="copy" data-for="p1">複製指令 1</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">2</span>資產表 <span class="en">What do I really have?</span></h2>
+      <p class="sec-hint">大概的數字就好，不知道的留空。數字只存在你的手機。</p>
+      <div class="grid">
+        <div class="box"><small>存款（活存＋定存）</small><input id="cash" type="number" inputmode="numeric" min="0"><span class="u">元</span></div>
+        <div class="box"><small>投資（股票、基金…）</small><input id="invest" type="number" inputmode="numeric" min="0"><span class="u">元</span></div>
+        <div class="box"><small>其他資產</small><input id="otherA" type="number" inputmode="numeric" min="0"><span class="u">元</span></div>
+        <div class="box"><small>分期還沒付完</small><input id="install" type="number" inputmode="numeric" min="0"><span class="u">元</span></div>
+        <div class="box"><small>貸款餘額（房、車、學貸）</small><input id="loan" type="number" inputmode="numeric" min="0"><span class="u">元</span></div>
+        <div class="box"><small>卡債、循環利息</small><input id="card" type="number" inputmode="numeric" min="0"><span class="u">元</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">真正有多少錢（淨資產）</div><div class="v" id="net">—</div><div class="s">資產 − 負債</div></div>
+        <div class="stat"><div class="k">負債占資產</div><div class="v" id="ratio">—</div><div class="s">零利率分期也算</div></div>
+      </div>
+      <div class="prompt"><pre id="p2"></pre></div>
+      <button class="copy" data-for="p2">複製指令 2</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">3</span>收入表 <span class="en">When does money come in?</span></h2>
+      <p class="sec-hint">點選有年終、分紅、獎金或接案旺季的月份，那幾個月要多存一點。</p>
+      <div class="grid" style="margin-bottom:12px">
+        <div class="box"><small>每月固定收入（實領）</small><input id="income" type="number" inputmode="numeric" min="0"><span class="u">元</span></div>
+        <div class="box"><small>一年獎金／分紅合計</small><input id="bonus" type="number" inputmode="numeric" min="0"><span class="u">元</span></div>
+      </div>
+      <div class="months" id="months"></div>
+      <div class="prompt"><pre id="p3"></pre></div>
+      <button class="copy" data-for="p3">複製指令 3</button>
+    </section>
+
+    <section class="card">
+      <h2><span class="no">4</span>壓力測試 <span class="en">What if income stops?</span></h2>
+      <div class="row">
+        <div class="box"><small>每個月最少要花多少（房租、吃飯、交通、保險…）</small><input id="need" type="number" inputmode="numeric" min="0"><span class="u">元</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">收入歸零可以撐</div><div class="v" id="months-left">—</div><div class="s">存款 ÷ 每月最低開銷</div></div>
+        <div class="stat"><div class="k">建議預備金</div><div class="v" id="target">—</div><div class="s">至少 6 個月</div></div>
+      </div>
+      <div class="prompt"><pre id="p4"></pre></div>
+      <button class="copy" data-for="p4">複製指令 4</button>
+    </section>
+
+    <section class="card">
+      <h2>每月 10 分鐘檢查表 <span class="en">Monthly check</span></h2>
+      <ul class="check" id="checks"></ul>
+      <p class="note">勾選會記在這台手機，每個月 1 號自動清空。</p>
+    </section>
+
+    <section class="card warn">
+      <b>小提醒</b>：不要把帳號、卡號、密碼、身分證字號貼給 AI。AI 算錯是可能的，重要數字請自己再對一次；它給的建議只是參考，投資和保險的決定請找專業人士。
+    </section>
+
+    <footer>© Bear.saving｜數字只存在你的手機，不會上傳。</footer>
+  </main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => new Intl.NumberFormat('zh-TW').format(Math.round(n));
+    const KEY = 'bear-ai-report-v1';
+    const ids = ['month', 'cash', 'invest', 'otherA', 'install', 'loan', 'card', 'income', 'bonus', 'need'];
+    const num = (id) => { const v = Number($(id).value); return Number.isFinite(v) && v > 0 ? v : 0; };
+    const money = (id) => num(id) ? fmt(num(id)) + ' 元' : '（沒填）';
+
+    const now = new Date();
+    for (let i = 1; i <= 12; i++) {
+      const o = document.createElement('option'); o.value = i; o.textContent = i + ' 月'; $('month').appendChild(o);
+    }
+    $('month').value = now.getMonth() === 0 ? 12 : now.getMonth();
+
+    const monthsEl = $('months'); const hi = new Set();
+    for (let i = 1; i <= 12; i++) {
+      const l = document.createElement('label'); l.innerHTML = `<input type="checkbox" value="${i}">${i}月`;
+      l.querySelector('input').addEventListener('change', (e) => { e.target.checked ? hi.add(i) : hi.delete(i); l.classList.toggle('on', e.target.checked); render(); });
+      monthsEl.appendChild(l);
+    }
+
+    const CHECKS = ['下載上個月的銀行＋信用卡明細，遮掉個資', '丟給 AI 跑指令 1，看三類占比', '「忘記在付的」至少砍掉一個', '更新資產表數字，跑指令 2', '這個月是多收入的月份嗎？是的話先多存', '跑一次壓力測試，看能撐幾個月'];
+
+    const P0 = `這個專案專門用來管理我的個人財務。
+請一律用繁體中文回答，數字用表格整理，金額以新台幣計算。
+我會每個月丟給你：銀行與信用卡明細、資產負債數字、收入狀況。
+請記住我之前給過的資料，每次幫我和上個月比較，告訴我哪裡變好、哪裡變差。
+不要推薦具體的股票、基金或保險商品；需要專業判斷的地方，提醒我去問專業人士。
+資料不確定的地方，請先問我。`;
+
+    function render() {
+      const m = $('month').value;
+      $('p0').textContent = P0;
+      $('p1').textContent = `附件是我 ${m} 月的銀行與信用卡明細（帳號和姓名已遮掉）。請幫我：
+1. 把每一筆支出分成三類：
+　・必要：不付會影響生活的，例如房租、水電、交通、三餐、保險
+　・想要：可以不買、但我選擇買的
+　・忘記在付的：訂閱、會員、自動扣款、儲值、分期
+2. 用表格列出：日期｜項目｜金額｜分類
+3. 算出三類各自的總額和占比
+4. 列出金額最高的 5 筆，以及出現 3 次以上的同一家店
+5. 「忘記在付的」每一筆，問我還有沒有在用
+6. 給我 3 個下個月最容易砍的建議，算出一年可以省多少
+分不出來的項目請標「？」並問我。`;
+
+      const assets = num('cash') + num('invest') + num('otherA');
+      const debts = num('install') + num('loan') + num('card');
+      const net = assets - debts;
+      $('net').textContent = assets || debts ? fmt(net) : '—';
+      $('ratio').textContent = assets ? Math.round(debts / assets * 100) + '%' : '—';
+      $('p2').textContent = `請幫我做一張「個人資產表」：
+【資產】存款 ${money('cash')}、投資 ${money('invest')}、其他 ${money('otherA')}
+【負債】分期還沒付完 ${money('install')}、貸款餘額 ${money('loan')}、卡債 ${money('card')}
+1. 用表格列出資產、負債，算出淨資產（資產 − 負債）
+2. 告訴我：存款和投資的比例，錢是不是太集中在同一個地方
+3. 負債每個月大概要付多少？占我收入多少？會不會壓到未來的生活
+4. 如果有卡債或循環利息，幫我排出先還哪一筆最划算
+5. 存起來，下個月我給你新數字時，跟這個月比較`;
+
+      const inc = num('income'), bonus = num('bonus');
+      const hiList = [...hi].sort((a, b) => a - b);
+      $('p3').textContent = `請幫我做一張 12 個月的「收入表」：
+・每月固定收入（實領）：${money('income')}
+・一年獎金／分紅合計：${money('bonus')}
+・多收入的月份：${hiList.length ? hiList.map((x) => x + '月').join('、') : '（沒填，請問我）'}
+1. 用表格列出 1–12 月預估收入，標出多收入的月份
+2. 平常月份：建議我每月至少存多少（以收入的 20–30% 為參考）
+3. 多收入的月份：建議額外多存多少，才不會一領到就花掉
+4. 如果我還有其他收入來源（接案、兼職、業配），請幫我分開列，看哪個月旺、哪個月淡
+5. 之後我每個月告訴你實際收入，你幫我更新這張表`;
+
+      const need = num('need'), cash = num('cash');
+      $('months-left').textContent = need && cash ? (cash / need).toFixed(1) + ' 個月' : '—';
+      $('target').textContent = need ? fmt(need * 6) + ' 元' : '—';
+      $('p4').textContent = `請幫我做一次「財務壓力測試」：
+・存款：${money('cash')}
+・每個月最低開銷：${money('need')}
+・每月固定收入：${money('income')}
+1. 如果收入突然歸零，我的存款可以撐幾個月？
+2. 如果突然要花一筆 5 萬、10 萬（修車、看病、家裡有事），我扛得住嗎？扛完還剩幾個月的生活費？
+3. 列出我現在自己扛得起的風險、扛不起的風險
+4. 我的預備金距離 6 個月生活費還差多少？照我的收入，每月存多少、幾個月能補滿？
+請用表格回答，最後給我一句話總結。`;
+
+      try { const d = {}; ids.forEach((id) => d[id] = $(id).value); d.hi = hiList; localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
+    }
+
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s) {
+        ids.forEach((id) => { if (s[id] != null && s[id] !== '') $(id).value = s[id]; });
+        (s.hi || []).forEach((i) => { hi.add(i); const l = monthsEl.children[i - 1]; l.classList.add('on'); l.querySelector('input').checked = true; });
+      }
+    } catch (e) {}
+
+    const CK = 'bear-ai-report-check-' + now.getFullYear() + '-' + (now.getMonth() + 1);
+    let done = []; try { done = JSON.parse(localStorage.getItem(CK) || '[]'); } catch (e) {}
+    CHECKS.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<input type="checkbox" id="c${i}"><label for="c${i}">${t}</label>`;
+      const cb = li.querySelector('input'); cb.checked = done.includes(i);
+      cb.addEventListener('change', () => { done = CHECKS.map((_, j) => j).filter((j) => $('c' + j).checked); try { localStorage.setItem(CK, JSON.stringify(done)); } catch (e) {} });
+      $('checks').appendChild(li);
+    });
+
+    ids.forEach((id) => $(id).addEventListener('input', render));
+    $('month').addEventListener('change', render);
+
+    const toast = (msg) => { const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600); };
+    document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', async () => {
+      const text = $(b.dataset.for).textContent;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { ok = document.execCommand('copy'); } catch (e2) {} ta.remove();
+      }
+      if (ok) { const o = b.textContent; b.textContent = '已複製，貼到 AI 吧！'; b.classList.add('done'); setTimeout(() => { b.textContent = o; b.classList.remove('done'); }, 1600); }
+      else toast('請長按指令框手動複製');
+    }));
+
+    render();
+  </script>
+</body>
+</html>
