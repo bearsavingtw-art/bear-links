@@ -8494,13 +8494,13 @@ function exportToExcel() {
     if (isMock) {
       await new Promise(r => setTimeout(r, 700));
       if (payload.action === 'parse') {
-        return { reply: '整理好 2 筆，「昨天」我算成 ' + payload.context.yesterday + '，確認一下喔～', remaining: 18,
+        return { reply: '整理好 2 筆，「昨天」我算成 ' + payload.context.yesterday + '，確認一下喔～', remaining: 4,
           entries: [
             { date: payload.context.today, group: '變動支出', category: (userEnvelopes['變動支出'] || ['伙食餐飲'])[0], amount: 120, method: 'card', note: '午餐' },
             { date: payload.context.yesterday, group: '變動支出', category: (userEnvelopes['變動支出'] || ['日常雜支'])[1] || '日常雜支', amount: 856, method: 'cash', note: '全聯' }
           ] };
       }
-      return { remaining: 17, text: '【這期重點】\n・這期目前收入 42,000、支出 18,350，已經先預存 5,000。\n・比上一期少花 2,100，伙食餐飲守得最好。\n\n【超過預算的分類】\n・娛樂社交目前 3,200，超過妳設的 2,500 共 700，這期還剩 8 天。\n\n【下一期先顧這一塊】\n・娛樂社交：把 2,500 拆成每週 600，週日晚上看一次剩多少。' };
+      return { remaining: 3, text: '【這期重點】\n・這期目前收入 42,000、支出 18,350，已經先預存 5,000。\n・比上一期少花 2,100，伙食餐飲守得最好。\n\n【超過預算的分類】\n・娛樂社交目前 3,200，超過妳設的 2,500 共 700，這期還剩 8 天。\n\n【下一期先顧這一塊】\n・娛樂社交：把 2,500 拆成每週 600，週日晚上看一次剩多少。' };
     }
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) throw new Error('請先到「設定」登入雲端帳號，才能使用 AI 喔。');
@@ -8521,7 +8521,7 @@ function exportToExcel() {
         <ul class="ai-note ai-consent" style="padding-left:18px; font-size:0.86rem;">
           <li><b>會傳給 AI 的內容：</b>妳輸入的那句話、妳的分類名稱；產生月報時，會傳這期與上期「各分類的金額統計」與妳設的預算。妳的 email 與每筆帳的備註不會傳出去。</li>
           <li><b>AI 由 Anthropic（Claude）提供</b>，只用來幫妳整理記帳與寫月報。熊熊不提供投資、貸款、保險或理財商品建議。</li>
-          <li><b>AI 可能會整理錯</b>，存進帳本之前請先看一眼。每天最多使用 20 次，限 18 歲以上使用。</li>
+          <li><b>AI 可能會整理錯</b>，存進帳本之前請先看一眼。每天最多使用 5 次，限 18 歲以上使用。</li>
         </ul>
         <button class="btn" style="margin-top:14px;" onclick="bearAiConsent()">我了解，開始使用</button>
         <button class="btn btn-outline" onclick="closeAiModal()">先不要</button>`;
