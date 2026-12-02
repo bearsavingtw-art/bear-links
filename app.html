@@ -287,6 +287,34 @@
         .app-toast.error { background: rgba(121,68,63,0.96); }
         .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; pointer-events: none; transition: 0.3s; }
         .modal-overlay.show { opacity: 1; pointer-events: auto; }
+        .ob-dots { display:flex; gap:6px; margin-bottom:16px; }
+        .ob-dots span { flex:1; height:5px; border-radius:99px; background:#eadfd3; }
+        .ob-dots span.on { background: var(--accent); }
+        .ob-q { font-size:1.25rem; font-weight:800; color:var(--text-primary); line-height:1.45; margin-bottom:6px; }
+        .ob-sub { font-size:0.9rem; color:var(--text-secondary); line-height:1.65; margin-bottom:16px; }
+        .ob-big-input { display:flex; align-items:center; gap:10px; }
+        .ob-big-input input { font-size:1.6rem !important; font-weight:800; text-align:center; margin-top:0 !important; }
+        .ob-big-input span { font-size:1.1rem; font-weight:700; color:var(--text-primary); white-space:nowrap; }
+        .ob-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+        .ob-chip { border:1px solid #e3d5c6; background:#fff; color:var(--text-primary); border-radius:99px; padding:7px 14px; font-size:0.88rem; font-weight:700; cursor:pointer; }
+        .ob-chip.on { background:var(--text-primary); color:#fff; border-color:var(--text-primary); }
+        .ob-hint { margin-top:14px; font-size:0.82rem; color:var(--text-secondary); background:#f6efe6; border-radius:14px; padding:10px 12px; line-height:1.6; }
+        .ob-group { margin-bottom:12px; }
+        .ob-group-title { font-size:0.85rem; font-weight:800; color:var(--text-primary); margin-bottom:6px; }
+        .ob-group-title small { font-weight:500; color:var(--text-secondary); margin-left:6px; }
+        .ob-tag { display:inline-block; background:#fff; border:1px solid #eadfd3; border-radius:10px; padding:4px 10px; margin:0 6px 6px 0; font-size:0.85rem; color:var(--text-primary); }
+        .ob-links { display:flex; justify-content:space-between; margin-top:12px; }
+        .ob-links button { background:none; border:none; color:var(--text-secondary); font-size:0.88rem; font-weight:600; cursor:pointer; padding:6px 2px; }
+        .ob-list-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px dashed #eadfd3; cursor:pointer; }
+        .ob-list-item:last-child { border-bottom:none; }
+        .ob-check { flex:0 0 26px; height:26px; border-radius:50%; border:2px solid #d9c8b6; display:flex; align-items:center; justify-content:center; color:#fff; font-size:0.8rem; }
+        .ob-list-item.done .ob-check { background:var(--success); border-color:var(--success); }
+        .ob-list-item.done .ob-item-text { color:var(--text-secondary); text-decoration:line-through; }
+        .ob-item-text { flex:1; font-weight:700; color:var(--text-primary); font-size:0.95rem; line-height:1.4; }
+        .ob-item-text small { display:block; font-weight:500; font-size:0.78rem; color:var(--text-secondary); text-decoration:none; }
+        .ob-go { color:var(--accent); font-size:0.85rem; font-weight:700; white-space:nowrap; }
+        .ob-bar { height:6px; border-radius:99px; background:#eadfd3; overflow:hidden; margin:8px 0 6px; }
+        .ob-bar div { height:100%; background:var(--success); border-radius:99px; transition:width .4s; }
         .modal-content { background: #fff; padding: 25px; border-radius: 20px; width: 90%; max-width: 400px; max-height: 85vh; overflow-y: auto; box-shadow: 0 15px 30px rgba(0,0,0,0.2); transform: translateY(20px); transition: 0.3s; text-align: left; }
         .modal-overlay.show .modal-content { transform: translateY(0); }
         
@@ -473,6 +501,7 @@
                 <div class="page-intro-desc">這裡不用一次做很完美，而是讓妳每次打開都知道：現在站在哪、接下來先顧哪一塊。</div>
             </div>
         </details>
+        <div id="onboarding-checklist"></div>
         <div class="dashboard-header">
             <button class="month-nav-btn" onclick="changeDashboardMonth(-1)"><i class="fas fa-chevron-left"></i></button>
             <div class="current-cycle-display">
@@ -528,8 +557,8 @@
 
         <div class="achievement-banner" onclick="openGuideModal()" style="background: linear-gradient(135deg, #fdfbf7 0%, #f0e6d2 100%); color: var(--text-primary); border: 1px dashed var(--accent); margin-bottom: 15px;">
             <div>
-                <div style="font-weight:700; font-size:1rem; margin-bottom:2px;"><i class="fas fa-book-open" style="color:var(--accent);"></i> 新手必看！駕駛艙使用指南</div>
-                <div style="font-size:0.8rem; color:var(--text-secondary);">4 個步驟，打造專屬金錢防護罩</div>
+                <div style="font-weight:700; font-size:1rem; margin-bottom:2px;"><i class="fas fa-book-open" style="color:var(--accent);"></i> 新手必看！3 題快速設定</div>
+                <div style="font-size:0.8rem; color:var(--text-secondary);">3 題、1 分鐘，帶妳記下第一筆</div>
             </div>
             <i class="fas fa-chevron-right" style="color:var(--accent);"></i>
         </div>
@@ -1334,27 +1363,18 @@
         </div>
     </div>
     <div id="guide-modal" class="modal-overlay">
-        <div class="modal-content" style="max-height: 85vh; overflow-y: auto; background: #fdfbf7;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 15px;">
-                <h3 style="margin:0; color:var(--text-primary);">
-                    <i class="fas fa-book-open" style="color:var(--accent);"></i>
-                    新手使用引導
-                </h3>
-                <i class="fas fa-times" style="font-size: 1.2rem; color: #aaa; cursor: pointer;" onclick="closeGuideModal()"></i>
+        <div class="modal-content" style="max-height: 88vh; overflow-y: auto; background: #fdfbf7;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                <div style="font-weight:800; color:var(--text-primary);"><i class="fas fa-seedling" style="color:var(--accent);"></i> 3 題，1 分鐘開始記帳</div>
+                <i class="fas fa-times" style="font-size: 1.2rem; color: #aaa; cursor: pointer;" onclick="skipGuide()"></i>
             </div>
-
-            <div style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:10px;">
-                第 <span id="guide-step-num">1</span> / 4 步
+            <div class="ob-dots" id="guide-dots"><span></span><span></span><span></span></div>
+            <div id="guide-step-content"></div>
+            <button class="btn" id="guide-next-btn" style="margin-top:18px;" onclick="nextGuideStep()">下一步</button>
+            <div class="ob-links">
+                <button type="button" id="guide-prev-btn" onclick="prevGuideStep()"><i class="fas fa-chevron-left"></i> 上一題</button>
+                <button type="button" id="guide-skip-btn" onclick="guideSecondaryAction()">先逛逛，之後再設定</button>
             </div>
-
-            <div id="guide-step-content" style="font-size: 0.95rem; line-height: 1.7; color: var(--text-secondary);"></div>
-
-            <div style="display:flex; gap:10px; margin-top:20px;">
-                <button class="btn btn-outline" id="guide-prev-btn" style="flex:1; margin-top:0;" onclick="prevGuideStep()">上一步</button>
-                <button class="btn" id="guide-next-btn" style="flex:1; margin-top:0;" onclick="nextGuideStep()">下一步</button>
-            </div>
-
-            <button class="btn btn-outline" style="margin-top:10px;" onclick="skipGuide()">先跳過，晚點再看</button>
         </div>
     </div>
 
@@ -1577,7 +1597,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.02-1';
+        const APP_VERSION = 'v2026.12.02-2';
 
         function isStandaloneDisplayMode() {
             try {
@@ -1701,60 +1721,8 @@
         let recentEntryCombos = [];
 
         let guideStep = 0;
-        const guideSteps = [
-            {
-                title: '第一步：先找到妳的節奏',
-                content: `
-                    <div style="font-size:1.1rem; font-weight:700; color:var(--text-primary); margin-bottom:10px;">第一步：先找到妳的節奏</div>
-                    <p>請先到「整理」頁，把每月帳單起始日設成妳的發薪日！讓系統跟上妳真正的生活節奏。</p>
-                    <ul style="padding-left:20px;">
-                        <li>這樣系統才會按照妳真正的收入節奏跑。</li>
-                        <li>如果妳是自由業或收入不固定，也可以自己訂一個固定發薪日。</li>
-                        <li>收入先進蓄水池，再固定發薪給自己，預算才會穩。</li>
-                    </ul>
-                `
-            },
-            {
-                title: '第二步：幫每一筆錢命名',
-                content: `
-                    <div style="font-size:1.1rem; font-weight:700; color:var(--text-primary); margin-bottom:10px;">第二步：幫每一筆錢命名</div>
-                    <p>前往「整理」頁，建立固定支出、變動支出、預存支出。先從最確定的開始，不用第一次就分很細。</p>
-                    <ul style="padding-left:20px;">
-                        <li>不知道怎麼分，可以先看十袋分配邏輯。</li>
-                        <li>所有分類請控制在 15 類內。</li>
-                        <li>固定支出 + 變動支出，建議 10 類以內，復盤比較清楚。</li>
-                    </ul>
-                    <a href="https://bearsavingtw-art.github.io/bear-links/envelopes.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="margin-top:10px; text-align:center;">
-                        <i class="fas fa-up-right-from-square"></i> 打開十袋分配邏輯
-                    </a>
-                `
-            },
-            {
-                title: '第三步：把每一筆錢放回位置',
-                content: `
-                    <div style="font-size:1.1rem; font-weight:700; color:var(--text-primary); margin-bottom:10px;">第三步：把每一筆錢放回位置</div>
-                    <p>領薪日先輸入收入，花錢後再記進對應分類。除了抓錯，重點是讓妳知道現在還有多少空間。</p>
-                    <ul style="padding-left:20px;">
-                        <li>妳可以隨時回到儀表板，看每個項目花了多少、剩多少。</li>
-                        <li>讓妳知道錢流去哪裡，焦慮自然會消失。</li>
-                        <li>衝動購物前，也可以用購物冷靜邏輯閘。</li>
-                    </ul>
-                `
-            },
-            {
-                title: '第四步：每月回來看看自己站在哪',
-                content: `
-                    <div style="font-size:1.1rem; font-weight:700; color:var(--text-primary); margin-bottom:10px;">第四步：每月回來看看自己站在哪</div>
-                    <p>每個月結束後，到「底氣」頁更新總資產和總負債。看清楚，不代表一切都要立刻解決；只是讓下一步變得更清楚。</p>
-                    <ul style="padding-left:20px;">
-                        <li>有負債就用慢慢熊推雪球，幫妳看還款進度。</li>
-                        <li>也可以回到儀表板看結算診斷報告，或到設定頁匯出 Excel。</li>
-                        <li>妳要追蹤的不是完美，而是底氣有沒有慢慢增加。</li>
-                    </ul>
-                `
-            }
-        ];
-
+        const guideSteps = ['payday', 'income', 'categories'];
+        let guideDraft = {};
 
         const logicQuestions = [ { id: 'need', icon: '⚖️', title: '需求閘', desc: '是全新的需求？還是家裡有替代品？', yes: '新需求 (+20)', no: '有替代品 (-50)', val: (y)=>y?20:-50 }, { id: 'cash', icon: '💰', title: '財力閘', desc: '手邊有足夠現金全額支付嗎？', yes: '有錢 (+20)', no: '要分期 (-100)', val: (y)=>y?20:-100 }, { id: 'value', icon: '⏳', title: '價值閘', desc: '看上方工時，值得用生命去換嗎？', yes: '值得 (+10)', no: '不值 (-30)', data: true, val: (y)=>y?10:-30 }, { id: 'cool', icon: '🔥', title: '冷靜閘', desc: '如果沒打折或不能馬上拿到，還買嗎？', yes: '照買 (+30)', no: '那算了 (-30)', val: (y)=>y?30:-30 } ];
 
@@ -2396,6 +2364,7 @@ function compareLocalAndCloud(cloudRow) {
             try { if (typeof initSharedBudgetForm === 'function') initSharedBudgetForm(); } catch(e) {}
             try { if (typeof renderPaymentSettings === 'function') renderPaymentSettings(); } catch(e) {}
             try { renderIncomeCatSettings(); updateSubCategories(); } catch(e) {}
+            try { if (isExistingUser() && !getOnboarding().startedAt) { localStorage.setItem('bear_guide_seen', 'yes'); closeGuideModal(); } renderOnboardingChecklist(); } catch(e) {}
             try { if (typeof applyMainPaymentDefaults === 'function') applyMainPaymentDefaults(); } catch(e) {}
             try { if (typeof renderDashboard === 'function') renderDashboard(); } catch(e) {}
             try { if (typeof renderList === 'function') renderList(); } catch(e) {}
@@ -5929,6 +5898,7 @@ function getSharedBudgetSummary(cycleTx) {
         }
 
 function renderDashboard() {
+    try { renderOnboardingChecklist(); } catch (e) { console.warn('onboarding checklist', e); }
             sortTransactions(); const currentCycle = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart); const realTodayCycle = getCycleBoundary(new Date(), sysSettings.cycleStart);
             let timeStatus = 'current'; const currentCycleTime = currentCycle.start.getTime(); const realTodayCycleTime = realTodayCycle.start.getTime();
             if (currentCycleTime < realTodayCycleTime) { timeStatus = 'past'; } else if (currentCycleTime > realTodayCycleTime) { timeStatus = 'future'; }
@@ -6152,23 +6122,136 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
         function closeSinkingHistory() { document.getElementById('sinking-history-modal').classList.remove('show'); }
         
 
+        function getOnboarding() {
+            if (!sysSettings.onboarding || typeof sysSettings.onboarding !== 'object') sysSettings.onboarding = {};
+            return sysSettings.onboarding;
+        }
+        function saveOnboarding(patch, reason = 'onboarding') {
+            Object.assign(getOnboarding(), patch);
+            localStorage.setItem('bear_sys_settings', JSON.stringify(sysSettings));
+            writeAutoBackup(reason);
+        }
+        function pickGuidePayday(day) {
+            const input = document.getElementById('ob-payday');
+            if (input) input.value = day;
+            document.querySelectorAll('#ob-payday-chips .ob-chip').forEach(c => c.classList.toggle('on', Number(c.dataset.day) === day));
+        }
         function renderGuideStep() {
-            const step = guideSteps[guideStep];
-            document.getElementById('guide-step-num').innerText = guideStep + 1;
-            document.getElementById('guide-step-content').innerHTML = step.content;
-
-            const prevBtn = document.getElementById('guide-prev-btn');
+            const key = guideSteps[guideStep];
+            const box = document.getElementById('guide-step-content');
             const nextBtn = document.getElementById('guide-next-btn');
-
+            const prevBtn = document.getElementById('guide-prev-btn');
+            const skipBtn = document.getElementById('guide-skip-btn');
+            document.querySelectorAll('#guide-dots span').forEach((d, i) => d.classList.toggle('on', i <= guideStep));
             prevBtn.style.visibility = guideStep === 0 ? 'hidden' : 'visible';
 
-            if (guideStep === guideSteps.length - 1) {
-                nextBtn.innerText = '完成並前往設定';
+            if (key === 'payday') {
+                const current = guideDraft.payday || sysSettings.cycleStart || 1;
+                box.innerHTML = `
+                    <div class="ob-q">妳每個月幾號領薪水？</div>
+                    <div class="ob-sub">駕駛艙會用這一天當每個月的起點，幫妳算「這個月還剩多少」。</div>
+                    <div class="ob-big-input"><span>每月</span><input type="number" id="ob-payday" min="1" max="31" inputmode="numeric" value="${current}"><span>號</span></div>
+                    <div class="ob-chips" id="ob-payday-chips">${[1, 5, 10, 15, 25].map(d => `<span class="ob-chip ${d === Number(current) ? 'on' : ''}" data-day="${d}" onclick="pickGuidePayday(${d})">${d} 號</span>`).join('')}</div>
+                    <div class="ob-hint">💡 收入不固定、接案或自由業？先選 1 號就好，之後到「設定」隨時可以改。</div>`;
+                nextBtn.innerText = '下一題';
+                skipBtn.innerText = '先逛逛，之後再設定';
+            } else if (key === 'income') {
+                const cats = getIncomeCats();
+                box.innerHTML = `
+                    <div class="ob-q">這個月的收入大概多少？</div>
+                    <div class="ob-sub">記下這筆，駕駛艙就知道這個月有多少錢可以安排。抓個大概就好，之後可以改。</div>
+                    <div class="ob-big-input"><span>NT$</span><input type="number" id="ob-income" min="0" inputmode="numeric" placeholder="例如 40000" value="${guideDraft.income || ''}"></div>
+                    <div class="ob-chips" id="ob-income-cat">${cats.slice(0, 4).map((c, i) => `<span class="ob-chip ${(guideDraft.incomeCat || cats[0]) === c ? 'on' : ''}" onclick="guideDraft.incomeCat='${c}'; document.querySelectorAll('#ob-income-cat .ob-chip').forEach(x=>x.classList.toggle('on', x===this));">${c}</span>`).join('')}</div>
+                    <div class="ob-hint">💡 這個月還沒領到？按下面的「還沒領到，先跳過」，領薪那天再到「記帳」記一筆。</div>`;
+                nextBtn.innerText = '記下這筆收入';
+                skipBtn.innerText = '還沒領到，先跳過';
             } else {
-                nextBtn.innerText = '下一步';
+                const groups = [
+                    ['固定支出', '每個月固定要付的錢'],
+                    ['變動支出', '每天生活會花的錢'],
+                    ['預存支出', '先存起來、之後才會用的錢']
+                ];
+                box.innerHTML = `
+                    <div class="ob-q">分類已經幫妳準備好了</div>
+                    <div class="ob-sub">先用這些開始記帳就可以。想改名、刪掉或新增，之後到「設定」隨時調整。</div>
+                    ${groups.map(([g, desc]) => `
+                        <div class="ob-group">
+                            <div class="ob-group-title">${g}<small>${desc}</small></div>
+                            ${((userEnvelopes && userEnvelopes[g]) || []).map(n => `<span class="ob-tag">${n}</span>`).join('') || '<span class="ob-tag">（目前沒有分類）</span>'}
+                        </div>`).join('')}
+                    <div class="ob-hint">💡 下一步會打開「記帳」頁，記下今天花的第一筆錢，一杯咖啡也可以。</div>`;
+                nextBtn.innerText = '開始記第一筆花費';
+                skipBtn.innerText = '先逛逛，之後再記';
             }
         }
 
+        function goRecordFirst(mainCat) {
+            switchPage('add');
+            const m = document.getElementById('input-main-category');
+            if (m) { m.value = mainCat; updateSubCategories(); }
+            setTimeout(() => { const a = document.getElementById('input-amount'); if (a) a.focus(); }, 350);
+        }
+
+        function goOnboardingTask(key) {
+            if (key === 'payday') { openGuideModal(); return; }
+            if (key === 'income') { goRecordFirst('收入'); return; }
+            if (key === 'expense') { goRecordFirst('支出-變動'); return; }
+            if (key === 'budget') { switchPage('settings'); setTimeout(() => scrollToSettingsSection('settings-categories'), 300); return; }
+            if (key === 'review') { switchPage('networth'); return; }
+        }
+
+        function hasAnyPositive(obj, depth = 0) {
+            if (obj == null || depth > 4) return false;
+            if (typeof obj === 'number') return obj > 0;
+            if (typeof obj === 'string') return Number(obj) > 0;
+            if (typeof obj === 'object') return Object.values(obj).some(v => hasAnyPositive(v, depth + 1));
+            return false;
+        }
+
+        function getOnboardingTasks() {
+            const ob = getOnboarding();
+            return [
+                { key: 'payday', label: '設定發薪日', sub: '讓每個月從領薪水那天開始算', done: !!ob.payday },
+                { key: 'income', label: '記第一筆收入', sub: '知道這個月有多少錢可以安排', done: transactions.some(t => t.type === 'income') },
+                { key: 'expense', label: '記第一筆花費', sub: '一杯咖啡、一頓午餐都可以', done: transactions.some(t => t.type === 'expense') },
+                { key: 'budget', label: '幫支出設一個預算', sub: '到「設定」幫一兩個分類填上金額就好', done: hasAnyPositive(budgets) || hasAnyPositive(masterBudgets) || hasAnyPositive(budgetCycleConfigs) },
+                { key: 'review', label: '月底到「資產盤點」記一次總資產', sub: '看看自己的底氣有沒有慢慢變多', done: Array.isArray(netWorthData) && netWorthData.length > 0 }
+            ];
+        }
+
+        function renderOnboardingChecklist() {
+            const box = document.getElementById('onboarding-checklist');
+            if (!box) return;
+            const ob = getOnboarding();
+            const tasks = getOnboardingTasks();
+            const doneCount = tasks.filter(t => t.done).length;
+            if (!ob.startedAt || ob.dismissed || doneCount === tasks.length) { box.innerHTML = ''; return; }
+            box.innerHTML = `
+                <div class="card" style="padding:18px 18px 10px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div style="font-weight:800; color:var(--text-primary);"><i class="fas fa-list-check" style="color:var(--accent);"></i> 開始使用清單</div>
+                        <div style="font-size:0.85rem; font-weight:700; color:var(--text-secondary);">${doneCount} / ${tasks.length}</div>
+                    </div>
+                    <div class="ob-bar"><div style="width:${Math.round(doneCount / tasks.length * 100)}%"></div></div>
+                    ${tasks.map(t => `
+                        <div class="ob-list-item ${t.done ? 'done' : ''}" onclick="goOnboardingTask('${t.key}')">
+                            <div class="ob-check">${t.done ? '<i class="fas fa-check"></i>' : ''}</div>
+                            <div class="ob-item-text">${t.label}<small>${t.sub}</small></div>
+                            ${t.done ? '' : '<span class="ob-go">去做 <i class="fas fa-chevron-right"></i></span>'}
+                        </div>`).join('')}
+                    <div style="text-align:right;"><button type="button" class="mini-link-btn" style="margin:6px 0 4px;" onclick="dismissOnboardingChecklist()">收起清單</button></div>
+                </div>`;
+        }
+
+        function dismissOnboardingChecklist() {
+            if (!confirm('收起後，可以從首頁的「3 題快速設定」再打開。確定收起？')) return;
+            saveOnboarding({ dismissed: true }, 'onboarding-dismiss');
+            renderOnboardingChecklist();
+        }
+
+        function isExistingUser() {
+            return (Array.isArray(transactions) && transactions.length > 0) || (Array.isArray(netWorthData) && netWorthData.length > 0);
+        }
 
         function formatLocalDateString(dateObj) {
             const y = dateObj.getFullYear();
@@ -6575,6 +6658,9 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
 
         function openGuideModal() {
             guideStep = 0;
+            guideDraft = {};
+            const ob = getOnboarding();
+            if (!ob.startedAt || ob.dismissed) { ob.startedAt = ob.startedAt || new Date().toISOString(); ob.dismissed = false; localStorage.setItem('bear_sys_settings', JSON.stringify(sysSettings)); }
             renderGuideStep();
             document.getElementById('guide-modal').classList.add('show');
         }
@@ -6613,15 +6699,49 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
             `;
         }
 
+        function finishGuide(goRecord) {
+            localStorage.setItem('bear_guide_seen', 'yes');
+            closeGuideModal();
+            renderDashboard();
+            if (goRecord) goRecordFirst('支出-變動');
+        }
+
         function nextGuideStep() {
-            if (guideStep < guideSteps.length - 1) {
-                guideStep++;
-                renderGuideStep();
+            const key = guideSteps[guideStep];
+            if (key === 'payday') {
+                let day = parseInt(document.getElementById('ob-payday').value, 10);
+                if (!day || day < 1 || day > 31) { alert('請輸入 1 到 31 之間的日期。'); return; }
+                guideDraft.payday = day;
+                sysSettings.cycleStart = day;
+                const settingInput = document.getElementById('setting-cycle-start');
+                if (settingInput) settingInput.value = day;
+                dashboardViewDate = new Date();
+                saveOnboarding({ payday: true }, 'onboarding-payday');
+            } else if (key === 'income') {
+                const amount = parseFloat(document.getElementById('ob-income').value);
+                if (!amount || amount <= 0) { alert('請輸入這個月的收入金額，或按「還沒領到，先跳過」。'); return; }
+                guideDraft.income = amount;
+                if (!guideDraft.incomeSaved) {
+                    const cat = guideDraft.incomeCat || getIncomeCats()[0];
+                    const entry = { id: Date.now(), ...collectEntryPayload(formatLocalDateString(new Date()), '收入', cat, 'transfer', amount, '新手設定記下的收入', null) };
+                    transactions.push(entry);
+                    sortTransactions();
+                    localStorage.setItem('bear_transactions', JSON.stringify(transactions));
+                    writeAutoBackup('onboarding-income');
+                    guideDraft.incomeSaved = true;
+                }
             } else {
-                localStorage.setItem('bear_guide_seen', 'yes');
-                closeGuideModal();
-                switchPage('settings');
+                finishGuide(true);
+                return;
             }
+            guideStep++;
+            renderGuideStep();
+        }
+
+        function guideSecondaryAction() {
+            const key = guideSteps[guideStep];
+            if (key === 'income') { guideStep++; renderGuideStep(); return; }
+            skipGuide();
         }
 
         function prevGuideStep() {
@@ -6632,8 +6752,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
         }
 
         function skipGuide() {
-            localStorage.setItem('bear_guide_seen', 'yes');
-            closeGuideModal();
+            finishGuide(false);
         }
 
         function clearChartFilter() { currentChartFilter = null; renderDashboard(); window.scrollTo({ top: document.getElementById('chart-card-title').offsetTop - 100, behavior: 'smooth' }); }
@@ -8251,8 +8370,10 @@ function exportToExcel() {
         // 首次進站自動打開新手引導
         function autoOpenGuideOnFirstVisit() {
             const hasSeenGuide = localStorage.getItem('bear_guide_seen');
+            if (!hasSeenGuide && isExistingUser()) { localStorage.setItem('bear_guide_seen', 'yes'); return; }
             if (!hasSeenGuide) {
                 setTimeout(() => {
+                    if (isExistingUser()) { localStorage.setItem('bear_guide_seen', 'yes'); return; }
                     openGuideModal();
                 }, 900);
             }
