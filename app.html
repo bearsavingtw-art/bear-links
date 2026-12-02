@@ -1035,6 +1035,17 @@
             </div>
         </div>
 
+        <div class="card" id="settings-income-cats">
+            <div class="section-top-back"><button type="button" class="mini-link-btn" onclick="scrollToSettingsSection('settings-shortcuts-top')"><i class="fas fa-arrow-up"></i> 點我回到最上方</button></div>
+            <div class="card-title">收入項目設定</div>
+            <div class="soft-note" style="margin-bottom:14px;">可以新增自己的收入來源，例如接案、兼職、股利、獎金、退稅。記帳時選「收入」就會出現。</div>
+            <div id="income-cat-list"></div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+                <input type="text" id="income-cat-new" placeholder="新增收入項目 (例: 接案)" maxlength="20" style="flex:1 1 auto; min-width:0; width:auto; margin-top:0;" onkeydown="if(event.key==='Enter'){event.preventDefault();addIncomeCat();}">
+                <button type="button" class="btn btn-primary" style="white-space:nowrap; width:auto; flex:0 0 auto; padding:0 22px;" onclick="addIncomeCat()">新增</button>
+            </div>
+        </div>
+
         <div class="card" id="settings-payment-tools">
             <div class="section-top-back"><button type="button" class="mini-link-btn" onclick="scrollToSettingsSection('settings-shortcuts-top')"><i class="fas fa-arrow-up"></i> 點我回到最上方</button></div>
             <div class="card-title">付款工具設定</div>
@@ -1503,8 +1514,70 @@
             '變動支出': ['🍱 伙食餐飲', '🧻 日常雜支', '🎉 娛樂社交', '✨ 變美治裝'],
             '預存支出': ['🏥 醫療健康', '🎯 年度大筆', '🎁 願望清單']
         };
-        const incomeCats = ['薪資收入', '業外收入'];
-        const APP_VERSION = 'v2026.04.02-2';
+        const defaultIncomeCats = ['薪資收入', '業外收入'];
+        function getIncomeCats() {
+            const list = (typeof sysSettings !== 'undefined' && sysSettings && Array.isArray(sysSettings.incomeCats) && sysSettings.incomeCats.length) ? sysSettings.incomeCats : defaultIncomeCats;
+            return list.slice();
+        }
+        function cleanIncomeCatName(name) {
+            return String(name || '').replace(/[<>"'`&]/g, '').trim().slice(0, 20);
+        }
+        function persistIncomeCats(list, reason = 'income-cats') {
+            sysSettings.incomeCats = list;
+            localStorage.setItem('bear_sys_settings', JSON.stringify(sysSettings));
+            writeAutoBackup(reason);
+        }
+        function rememberIncomeCat(entry) {
+            if (!entry || entry.type !== 'income') return;
+            const name = cleanIncomeCatName(entry.category);
+            if (!name || name === '未分類') return;
+            const list = getIncomeCats();
+            if (!list.includes(name)) { list.push(name); sysSettings.incomeCats = list; localStorage.setItem('bear_sys_settings', JSON.stringify(sysSettings)); }
+        }
+        function renderIncomeCatSettings() {
+            const box = document.getElementById('income-cat-list');
+            if (!box) return;
+            const list = getIncomeCats();
+            box.innerHTML = list.map((cat, i) => `
+                <div style="display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px dashed #e8e2da;">
+                    <span style="flex:1; font-weight:600;">${cat}</span>
+                    <button type="button" class="mini-link-btn" onclick="renameIncomeCat(${i})"><i class="fas fa-pen"></i> 改名</button>
+                    <button type="button" class="mini-link-btn" style="color:#d32f2f;" onclick="deleteIncomeCat(${i})"><i class="fas fa-trash"></i> 刪除</button>
+                </div>`).join('');
+        }
+        function addIncomeCat() {
+            const input = document.getElementById('income-cat-new');
+            const name = cleanIncomeCatName(input ? input.value : '');
+            if (!name) { alert('請先輸入收入項目名稱。'); return; }
+            const list = getIncomeCats();
+            if (list.includes(name)) { alert('這個收入項目已經有了。'); return; }
+            list.push(name); persistIncomeCats(list);
+            if (input) input.value = '';
+            renderIncomeCatSettings(); updateSubCategories();
+        }
+        function renameIncomeCat(index) {
+            const list = getIncomeCats(); const oldName = list[index]; if (!oldName) return;
+            const newName = cleanIncomeCatName(prompt('新的收入項目名稱：', oldName));
+            if (!newName || newName === oldName) return;
+            if (list.includes(newName)) { alert('這個收入項目已經有了。'); return; }
+            const affected = transactions.filter(t => t.type === 'income' && t.category === oldName);
+            if (affected.length && confirm(`已有 ${affected.length} 筆收入記在「${oldName}」，要一起改成「${newName}」嗎？`)) {
+                affected.forEach(t => { t.category = newName; });
+                localStorage.setItem('bear_transactions', JSON.stringify(transactions));
+            }
+            list[index] = newName; persistIncomeCats(list);
+            renderIncomeCatSettings(); updateSubCategories(); renderDashboard(); renderList();
+        }
+        function deleteIncomeCat(index) {
+            const list = getIncomeCats(); const name = list[index]; if (!name) return;
+            if (list.length <= 1) { alert('至少要留一個收入項目喔。'); return; }
+            const used = transactions.filter(t => t.type === 'income' && t.category === name).length;
+            const msg = used ? `「${name}」已有 ${used} 筆收入紀錄。刪除項目不會刪掉這些紀錄，只是之後選單不再出現。確定刪除？` : `確定刪除「${name}」？`;
+            if (!confirm(msg)) return;
+            list.splice(index, 1); persistIncomeCats(list);
+            renderIncomeCatSettings(); updateSubCategories();
+        }
+        const APP_VERSION = 'v2026.12.02-1';
 
         function isStandaloneDisplayMode() {
             try {
@@ -1778,10 +1851,10 @@
             subSelect.innerHTML = ''; toggleCustomCatMode(false); 
             
             if (mainCat === '收入') {
-                subGroup.style.display = 'block'; label.innerText = '收入來源'; document.getElementById('cat-switch-btn').style.display = 'none';
-                incomeCats.forEach(cat => { subSelect.innerHTML += `<option value="${cat}">${cat}</option>`; });
+                subGroup.style.display = 'block'; label.innerText = '收入來源'; document.getElementById('cat-switch-btn').style.display = 'block'; document.getElementById('input-custom-category').placeholder = '輸入收入來源 (例: 接案、股利)';
+                getIncomeCats().forEach(cat => { subSelect.innerHTML += `<option value="${cat}">${cat}</option>`; });
             } else {
-                document.getElementById('cat-switch-btn').style.display = 'block';
+                document.getElementById('cat-switch-btn').style.display = 'block'; document.getElementById('input-custom-category').placeholder = '輸入專屬存袋名稱 (例: 旅費)';
                 let realMainCat = mainCat;
                 if (mainCat === '存入預備金') realMainCat = '預存支出'; else if (mainCat.startsWith('支出-')) realMainCat = mainCat.replace('支出-', '') + '支出';
                 const envelopes = userEnvelopes[realMainCat];
@@ -2322,6 +2395,7 @@ function compareLocalAndCloud(cloudRow) {
         function renderAllAfterCloudLoad() {
             try { if (typeof initSharedBudgetForm === 'function') initSharedBudgetForm(); } catch(e) {}
             try { if (typeof renderPaymentSettings === 'function') renderPaymentSettings(); } catch(e) {}
+            try { renderIncomeCatSettings(); updateSubCategories(); } catch(e) {}
             try { if (typeof applyMainPaymentDefaults === 'function') applyMainPaymentDefaults(); } catch(e) {}
             try { if (typeof renderDashboard === 'function') renderDashboard(); } catch(e) {}
             try { if (typeof renderList === 'function') renderList(); } catch(e) {}
@@ -3334,7 +3408,7 @@ function compareLocalAndCloud(cloudRow) {
             updateVersionBadges();
             requestAnimationFrame(updateSettingsFloatingTopButton);
             if(pageId === 'dash') { dashboardViewDate = new Date(); currentChartFilter = null; renderDashboard(); }
-            if(pageId === 'settings') { renderList(); renderBudgetSettings(); renderBackupStatus(); initSharedBudgetForm(); renderPaymentSettings(); } 
+            if(pageId === 'settings') { renderList(); renderBudgetSettings(); renderBackupStatus(); initSharedBudgetForm(); renderPaymentSettings(); renderIncomeCatSettings(); } 
             if(pageId === 'analysis') { renderPaymentAnalysisPage(); } 
             if(pageId === 'add') { initBatchEntry(false); bindBatchButtons(); renderRecentCombos(); }
             if(pageId === 'shop') { resetShop(); renderShoppingList(); }
@@ -3424,7 +3498,7 @@ function compareLocalAndCloud(cloudRow) {
 
         function getSubcategoryOptionsForMainCat(mainCatRaw) {
             if (mainCatRaw === '收入') {
-                return incomeCats.map(cat => ({ value: cat, label: cat }));
+                return getIncomeCats().map(cat => ({ value: cat, label: cat }));
             }
             let realMainCat = mainCatRaw;
             if (mainCatRaw === '存入預備金') realMainCat = '預存支出';
@@ -3694,6 +3768,7 @@ function compareLocalAndCloud(cloudRow) {
             }
 
             entries.forEach(entry => {
+                rememberIncomeCat(entry);
                 if (entry.type === 'expense' && userEnvelopes[entry.mainCategory] && entry.category !== '未分類') {
                     if (!userEnvelopes[entry.mainCategory].includes(entry.category)) {
                         userEnvelopes[entry.mainCategory].push(entry.category);
@@ -3719,7 +3794,7 @@ function compareLocalAndCloud(cloudRow) {
         function getSubcategoryOptionsHtml(mainCatRaw, selected = '') {
             let options = [];
             if (mainCatRaw === '收入') {
-                options = incomeCats.map(cat => ({ value: cat, label: cat }));
+                options = getIncomeCats().map(cat => ({ value: cat, label: cat }));
             } else {
                 let realMainCat = mainCatRaw;
                 if (mainCatRaw === '存入預備金') realMainCat = '預存支出';
@@ -5193,6 +5268,7 @@ function getSharedBudgetSummary(cycleTx) {
                     if (index !== -1) {
                         transactions[index] = { id: editingId, ...payload };
                     }
+                    rememberIncomeCat(payload);
                     sortTransactions();
                     localStorage.setItem('bear_transactions', JSON.stringify(transactions));
                     writeAutoBackup('transaction-edit');
@@ -5243,7 +5319,8 @@ function getSharedBudgetSummary(cycleTx) {
                 }
 
                 entries.forEach(entry => {
-                    if (entry.type === 'expense' && userEnvelopes[entry.mainCategory] && entry.category !== '未分類') {
+                    rememberIncomeCat(entry);
+                if (entry.type === 'expense' && userEnvelopes[entry.mainCategory] && entry.category !== '未分類') {
                         if (!userEnvelopes[entry.mainCategory].includes(entry.category)) {
                             userEnvelopes[entry.mainCategory].push(entry.category);
                         }
@@ -5282,7 +5359,7 @@ function getSharedBudgetSummary(cycleTx) {
             
             let subSelect = document.getElementById('input-sub-category'); let found = Array.from(subSelect.options).some(opt => opt.value === tx.category);
             if (document.getElementById('sub-category-group').style.display !== 'none') {
-                if(!found && (tx.type === 'expense' || tx.type === 'save')) { toggleCustomCatMode(true); document.getElementById('input-custom-category').value = tx.category; } 
+                if(!found && (tx.type === 'expense' || tx.type === 'save' || tx.type === 'income')) { toggleCustomCatMode(true); document.getElementById('input-custom-category').value = tx.category; } 
                 else { toggleCustomCatMode(false); subSelect.value = tx.category; document.getElementById('input-note').value = tx.note; }
             } else { document.getElementById('input-note').value = tx.note; }
 
