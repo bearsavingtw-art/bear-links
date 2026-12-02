@@ -1235,6 +1235,8 @@
                 <button class="btn btn-outline" type="button" onclick="handleCloudSaveNow()"><i class="fas fa-cloud-arrow-up"></i> 把目前資料同步到雲端</button>
                 <button class="btn btn-outline" type="button" onclick="handleCloudLoadNow()"><i class="fas fa-cloud-arrow-down"></i> 從雲端載回資料</button>
                 <button class="btn btn-cancel" type="button" onclick="signOutCloud()"><i class="fas fa-right-from-bracket"></i> 登出</button>
+                <button class="btn btn-outline" type="button" id="delete-account-btn" style="border-color:#d32f2f; color:#d32f2f; background:transparent;" onclick="deleteCloudAccount()"><i class="fas fa-user-xmark"></i> 刪除帳號</button>
+                <p style="margin:6px 2px 0; font-size:0.78rem; color:var(--text-secondary); line-height:1.6;">刪除帳號會永久刪除雲端帳號、雲端備份與 AI 使用紀錄，無法復原。<a href="privacy.html" target="_blank" rel="noopener" style="color:var(--accent);">隱私權政策</a>｜<a href="support.html" target="_blank" rel="noopener" style="color:var(--accent);">使用說明與客服</a></p>
             </div>
             <div class="sync-inline-note" id="cloud-sync-sequence-note" style="margin-top:10px;"><strong>跨裝置建議順序：</strong> 原本有新資料的那台先按「把目前資料同步到雲端」，另一台再按「從雲端載回資料」。</div>
             <div class="section-back-top"><button type="button" class="mini-link-btn" onclick="scrollToSettingsSection('settings-shortcuts-top')"><i class="fas fa-arrow-up"></i> 點我回到最上方</button></div>
@@ -3208,6 +3210,49 @@ function compareLocalAndCloud(cloudRow) {
             const firstTry = await loadFromCloud();
             if (firstTry === 'conflict') return;
             if (firstTry) showAppToast('已從雲端載回資料。', 'ok');
+        }
+
+        async function deleteCloudAccount() {
+            const user = await getCurrentUser(true);
+            if (!user) { alert('請先登入要刪除的雲端帳號。'); return; }
+            if (!confirm(`確定要刪除帳號 ${user.email} 嗎？\n\n刪除後，雲端帳號、雲端備份與 AI 使用紀錄都會永久刪除，無法復原。`)) return;
+            const typed = prompt('請輸入「刪除帳號」四個字確認：');
+            if ((typed || '').trim() !== '刪除帳號') { alert('輸入的字不一樣，已取消刪除。'); return; }
+
+            const btn = document.getElementById('delete-account-btn');
+            if (btn) { btn.disabled = true; btn.innerHTML = '刪除中…'; }
+            suppressCloudAutoSave = true;
+            clearTimeout(cloudSaveTimer);
+            try { stopCloudRealtimeSync(); } catch (e) {}
+
+            const { error } = await supabaseClient.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+            if (error) {
+                let msg = '請稍後再試，或寫信給 Bear。';
+                try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+                suppressCloudAutoSave = false;
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-user-xmark"></i> 刪除帳號'; }
+                alert('刪除失敗：' + msg);
+                return;
+            }
+
+            try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (e) {}
+            cachedAuthUser = null;
+            lastQueuedCloudFingerprint = '';
+            lastAppliedCloudFingerprint = '';
+            lastAppliedCloudUpdatedAt = '';
+            lastCloudSnapshotMeta = { updatedAt: '', email: '', isLoggedIn: false, hasConflict: false };
+            cloudPasswordRecoveryMode = false;
+            cloudPasswordPanelManuallyOpened = false;
+            clearCloudPasswordInputs();
+            updateCloudAuthStatus({ type: 'neutral', badge: '帳號已刪除', desc: '雲端帳號與備份已刪除，目前資料只留在這台裝置。' });
+            syncCloudPasswordPanelState({ loggedIn: false });
+            suppressCloudAutoSave = false;
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-user-xmark"></i> 刪除帳號'; }
+
+            if (confirm('帳號已刪除。\n\n要不要也清除這台裝置上的記帳資料？\n（按「取消」會保留在這台裝置，之後仍可只在本機使用）')) {
+                localStorage.clear();
+                location.reload();
+            }
         }
 
         async function signOutCloud() {

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>隱私權政策 | Bear 財務駕駛艙</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+  :root { --bg: #f8f4ef; --card: #fffdf9; --text: #5c4b42; --muted: #8f8076; --accent: #b8876b; --line: #eadfd3; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; line-height: 1.8; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 24px 22px; margin-bottom: 18px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; color: #3d2e25; }
+  h2 { font-size: 1.15rem; margin: 0 0 10px; color: #3d2e25; }
+  p, li { font-size: 0.98rem; }
+  ul { padding-left: 1.2em; margin: 6px 0; }
+  .muted { color: var(--muted); font-size: 0.88rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px dashed var(--line); }
+  th { color: #3d2e25; white-space: nowrap; }
+  a { color: var(--accent); }
+  .back { display: inline-block; margin-bottom: 16px; font-size: 0.9rem; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="app.html">← 回到財務駕駛艙</a>
+  <div class="card">
+    <h1>隱私權政策</h1>
+    <div class="muted">Bear 財務駕駛艙（網頁版與 iOS App）｜最後更新：2026 年 12 月 2 日</div>
+    <p>Bear 財務駕駛艙（以下稱「駕駛艙」）由 Bear.saving 以個人開發者身分經營。我們只蒐集讓記帳、雲端備份與 AI 小幫手運作所需要的資料，不販售妳的資料，也不放廣告或追蹤工具。</p>
+  </div>
+
+  <div class="card">
+    <h2>1. 我們蒐集哪些資料</h2>
+    <table>
+      <tr><th>資料</th><th>什麼時候蒐集</th><th>用途</th></tr>
+      <tr><td>Email、密碼</td><td>註冊雲端帳號時</td><td>登入與帳號驗證。密碼由 Supabase 加密雜湊保存，我們看不到妳的密碼。</td></tr>
+      <tr><td>記帳與設定資料（收支紀錄、預算、分類、資產負債、存錢目標等）</td><td>使用駕駛艙時</td><td>存在妳的裝置上；登入雲端帳號後，會備份到雲端，讓妳換手機或換瀏覽器也能接著用。</td></tr>
+      <tr><td>裝置資訊（瀏覽器／系統版本）</td><td>雲端備份時</td><td>判斷是哪一台裝置最後更新資料，避免同步衝突。</td></tr>
+      <tr><td>AI 使用次數（帳號代碼、日期、次數）</td><td>使用 AI 小幫手時</td><td>計算每人每天的使用上限。</td></tr>
+    </table>
+    <p class="muted">我們不蒐集妳的姓名、電話、地址、身分證字號、銀行帳號或信用卡號，也不會要求妳連結銀行帳戶。</p>
+  </div>
+
+  <div class="card">
+    <h2>2. AI 小幫手會傳出哪些資料</h2>
+    <p>AI 小幫手（一句話記帳、AI 月報）由 Anthropic 公司的 Claude 模型提供。第一次使用前會先請妳同意，按同意後才會傳送：</p>
+    <ul>
+      <li><b>一句話記帳：</b>妳輸入的那句話、今天的日期、妳的分類名稱與預設付款方式。</li>
+      <li><b>AI 月報：</b>這一期與上一期「各分類的金額統計」與妳設定的預算（只有加總後的數字，不含每一筆的備註）。</li>
+    </ul>
+    <p>妳的 email 與每一筆帳的備註不會傳給 AI。資料經加密連線，透過我們在 Supabase 上的伺服器轉交給 Anthropic 處理，用途僅限產生這次的回覆。AI 整理出的內容可能有錯，存進帳本前請先確認。AI 小幫手不提供投資、貸款、保險或任何金融商品建議，限 18 歲以上使用。</p>
+  </div>
+
+  <div class="card">
+    <h2>3. 資料存在哪裡、會給誰</h2>
+    <ul>
+      <li><b>妳的裝置：</b>沒有登入雲端帳號時，資料只存在妳的手機或瀏覽器裡。</li>
+      <li><b>Supabase：</b>雲端帳號、備份資料與 AI 使用次數，存放在 Supabase 的雲端資料庫，只有妳本人登入後能讀取自己的資料。</li>
+      <li><b>Anthropic：</b>僅限使用 AI 小幫手時，傳送上述第 2 點的內容。</li>
+      <li><b>GitHub Pages：</b>網頁版放在 GitHub Pages，GitHub 可能依其政策記錄連線紀錄（例如 IP 位址）。</li>
+    </ul>
+    <p>除了上述服務供應商與法律要求的情形，我們不會把妳的資料提供或出售給任何第三方。</p>
+  </div>
+
+  <div class="card">
+    <h2>4. 保存期間與刪除</h2>
+    <ul>
+      <li>雲端資料會保存到妳刪除帳號為止。</li>
+      <li><b>刪除帳號：</b>可以在駕駛艙的「設定」頁刪除帳號，或寫信到下方信箱提出。刪除後，帳號、雲端備份與 AI 使用紀錄都會一併刪除，無法復原。</li>
+      <li>存在妳裝置上的資料，可以在「設定」頁清除，或直接刪除 App／清除瀏覽器資料。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>5. 妳的權利</h2>
+    <p>依照台灣《個人資料保護法》，妳可以查詢、閱覽、取得副本、補充或更正、要求停止蒐集處理利用，以及要求刪除妳的個人資料。妳也可以隨時在駕駛艙裡匯出自己的資料。如果妳選擇不提供 email，仍然可以只在本機使用記帳功能，但無法使用雲端備份與 AI 小幫手。</p>
+  </div>
+
+  <div class="card">
+    <h2>6. 兒童</h2>
+    <p>駕駛艙的雲端帳號與 AI 小幫手限 18 歲以上使用。未滿 18 歲請在法定代理人同意下，只使用本機記帳功能。</p>
+  </div>
+
+  <div class="card">
+    <h2>7. 政策更新與聯絡我們</h2>
+    <p>政策有重要變更時，我們會在駕駛艙內公告並更新本頁日期。</p>
+    <p>有任何隱私問題或刪除資料的需求，請寫信到：<a href="mailto:bearsavingtw@gmail.com">bearsavingtw@gmail.com</a></p>
+  </div>
+</main>
+</body>
+</html>
