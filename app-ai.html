@@ -8535,6 +8535,17 @@ function exportToExcel() {
     return ((userEnvelopes && userEnvelopes[real]) || []).slice();
   }
 
+  // AI 回傳的分類名稱如果少了表情符號或多了空格，對應回使用者原本的分類
+  const catKey = (s) => String(s || '').replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}️‍\s]/gu, '');
+  function matchCategory(mainRaw, cat) {
+    const list = subOptionsFor(mainRaw);
+    if (list.includes(cat)) return cat;
+    const k = catKey(cat);
+    if (!k) return cat;
+    return list.find((x) => catKey(x) === k) || cat;
+  }
+  window.bearAiMatchCategory = matchCategory;
+
   async function callAi(payload) {
     if (isMock) {
       await new Promise(r => setTimeout(r, 700));
@@ -8684,7 +8695,7 @@ function exportToExcel() {
       aiDraft = (res.entries || []).filter(e => Number(e.amount) > 0).map(e => ({
         date: /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : formatLocalDateString(today),
         main: AI_GROUPS[e.group] || '支出-變動',
-        category: String(e.category || '').replace(/[<>"'`&]/g, '').trim().slice(0, 20) || '未分類',
+        category: matchCategory(AI_GROUPS[e.group] || '支出-變動', String(e.category || '').replace(/[<>"'`&]/g, '').trim().slice(0, 20)) || '未分類',
         amount: Math.round(Number(e.amount)),
         method: AI_METHODS[e.method] ? e.method : (paymentSettings.defaultMethod || 'cash'),
         note: String(e.note || '').slice(0, 60),
