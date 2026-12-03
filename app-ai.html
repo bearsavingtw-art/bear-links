@@ -8542,7 +8542,20 @@ function exportToExcel() {
     if (list.includes(cat)) return cat;
     const k = catKey(cat);
     if (!k) return cat;
-    return list.find((x) => catKey(x) === k) || cat;
+    const same = list.find((x) => catKey(x) === k);
+    if (same) return same;
+    // AI 借用了別組的分類名稱（例如把固定支出的「🚌 交通通訊」用在變動支出）：
+    // 改成不帶表情符號的新名稱，避免兩組出現同名分類
+    const others = ['固定支出', '變動支出', '預存支出']
+      .flatMap((g) => (userEnvelopes && userEnvelopes[g]) || [])
+      .concat(getIncomeCats());
+    if (others.some((x) => catKey(x) === k)) {
+      const taken = new Set(others.concat(list).map(catKey));
+      let name = k.slice(0, 2) + '費';
+      if (taken.has(name)) name = k + '（' + (mainRaw === '收入' ? '收入' : mainRaw.replace('支出-', '').replace('存入預備金', '預存')) + '）';
+      return name;
+    }
+    return cat;
   }
   window.bearAiMatchCategory = matchCategory;
 
