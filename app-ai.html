@@ -8631,9 +8631,14 @@ function exportToExcel() {
         ${remain}`;
     } else {
       const cyc = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart);
+      const cache = loadReportCache();
+      const doneToday = !!cache;
+      if (!aiReportText && cache) aiReportText = cache.text;
+      const btnLabel = aiBusy ? '<span class="ai-loading">熊熊翻帳本中…</span>' : (doneToday ? '今天已產生，明天可以再更新' : '產生這期月報');
       body.innerHTML = tabs + `
-        <div class="ai-note">熊熊會看「${esc(cyc.label)}」這一期和上一期的統計，幫妳寫一份簡短月報。想看別期，先在首頁切換月份。</div>
-        <button class="btn" style="margin-top:10px;" ${aiBusy ? 'disabled' : ''} onclick="bearAiReport()">${aiBusy ? '<span class="ai-loading">熊熊翻帳本中…</span>' : '產生這期月報'}</button>
+        <div class="ai-note">熊熊會看「${esc(cyc.label)}」這一期和上一期的統計，幫妳寫一份簡短月報。想看別期，先在首頁切換月份。月報每天可以產生 1 份。</div>
+        <button class="btn" style="margin-top:10px;" ${aiBusy || doneToday ? 'disabled' : ''} onclick="bearAiReport()">${btnLabel}</button>
+        ${doneToday ? `<div class="ai-note" style="margin-top:6px;">這是今天產生的「${esc(cache.label)}」月報。</div>` : ''}
         ${aiReportText ? `<div class="ai-box"><div class="ai-report">${esc(aiReportText)}</div></div>
           <div class="ai-note" style="margin-top:8px;">月報只根據妳的記帳數字整理，不提供投資或理財商品建議。</div>` : ''}
         ${remain}`;
@@ -8740,7 +8745,21 @@ function exportToExcel() {
     render();
   };
 
+  // 今天產生過的月報存在這台裝置，重新打開還看得到（每天 1 份）
+  const REPORT_CACHE_KEY = 'bear_ai_report_cache_v1';
+  function todayStr() { return formatLocalDateString(new Date()); }
+  function loadReportCache() {
+    try {
+      const c = JSON.parse(localStorage.getItem(REPORT_CACHE_KEY) || 'null');
+      return c && c.day === todayStr() && c.text ? c : null;
+    } catch (e) { return null; }
+  }
+  function saveReportCache(label, text) {
+    try { localStorage.setItem(REPORT_CACHE_KEY, JSON.stringify({ day: todayStr(), label, text })); } catch (e) {}
+  }
+
   window.bearAiReport = async function () {
+    if (loadReportCache()) { render(); return; }
     const cur = cycleStats(dashboardViewDate);
     const prevDate = new Date(getCycleBoundary(dashboardViewDate, sysSettings.cycleStart).start); prevDate.setDate(prevDate.getDate() - 1);
     const prev = cycleStats(prevDate);
@@ -8750,6 +8769,7 @@ function exportToExcel() {
       const res = await callAi({ action: 'report', data: { this_period: cur, last_period: prev } });
       aiRemaining = typeof res.remaining === 'number' ? res.remaining : aiRemaining;
       aiReportText = res.text || '熊熊這次沒寫出東西，再試一次看看。';
+      if (res.text) saveReportCache(cur.label, res.text);
     } catch (e) { aiReportText = '⚠️ ' + e.message; }
     aiBusy = false; render();
   };
