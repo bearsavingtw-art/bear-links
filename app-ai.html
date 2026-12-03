@@ -490,6 +490,21 @@
 
     <div id="page-dash" class="page active">
         <div style="display:flex; justify-content:flex-end; margin:-4px 0 10px;"><a href="app.html" class="gentle-chip" style="text-decoration:none; cursor:pointer;">↩ 回到原本版本</a></div>
+        <div id="app-waitlist-card" class="card" style="display:none; padding:16px 16px 14px; margin-bottom:14px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <img src="app-store-icon.png" alt="" style="width:48px; height:48px; border-radius:12px; flex:0 0 auto;">
+                <div style="flex:1; min-width:0;">
+                    <div style="font-weight:800; color:var(--text-primary);">iPhone App 即將上架</div>
+                    <div style="font-size:0.8rem; color:var(--text-secondary);">留 email，上架第一時間通知妳</div>
+                </div>
+                <button type="button" aria-label="關閉" onclick="dismissAppWaitlist()" style="border:none; background:none; color:#b0a39a; font-size:1.1rem; cursor:pointer;">✕</button>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <input type="email" id="app-waitlist-email" placeholder="妳的 email" maxlength="254" autocomplete="email" style="flex:1 1 auto; min-width:0; margin-top:0;">
+                <button type="button" class="btn" id="app-waitlist-btn" style="width:auto; flex:0 0 auto; margin-top:0; padding:0 18px;" onclick="joinAppWaitlist()">通知我</button>
+            </div>
+            <div id="app-waitlist-msg" style="font-size:0.82rem; margin-top:6px; color:var(--text-secondary);">只用來寄一封上架通知，寄出後就刪除。</div>
+        </div>
         <details class="page-intro-collapsible">
             <summary>
                 <div class="page-intro-collapsible-head">
@@ -8477,6 +8492,51 @@ function exportToExcel() {
             }); 
         }
     </script>
+<script>
+/* App 上架等候名單（iPhone App 裡不顯示） */
+(function () {
+  const KEY = 'bear_app_waitlist_joined';
+  const DISMISS = 'bear_app_waitlist_dismissed';
+  const get = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  async function initAppWaitlist() {
+    const card = document.getElementById('app-waitlist-card');
+    if (!card) return;
+    if (document.documentElement.classList.contains('is-native-app') || get(KEY) === 'yes' || get(DISMISS) === 'yes') { card.style.display = 'none'; return; }
+    card.style.display = '';
+    try {
+      const user = typeof getCurrentUser === 'function' ? await getCurrentUser() : null;
+      const input = document.getElementById('app-waitlist-email');
+      if (user && user.email && input && !input.value) input.value = user.email;
+    } catch (e) {}
+  }
+  window.dismissAppWaitlist = function () {
+    set(DISMISS, 'yes');
+    const card = document.getElementById('app-waitlist-card');
+    if (card) card.style.display = 'none';
+  };
+  window.joinAppWaitlist = async function () {
+    const input = document.getElementById('app-waitlist-email');
+    const btn = document.getElementById('app-waitlist-btn');
+    const msg = document.getElementById('app-waitlist-msg');
+    const email = (input.value || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.style.color = '#b3402c'; msg.textContent = 'email 格式好像不太對，再檢查一下～'; return; }
+    btn.disabled = true; btn.textContent = '登記中…';
+    const { error } = await supabaseClient.from('app_waitlist').insert({ email, source: 'cockpit-dashboard' });
+    btn.disabled = false; btn.textContent = '通知我';
+    if (!error || error.code === '23505') {
+      set(KEY, 'yes');
+      msg.style.color = '#3f7a4b';
+      msg.textContent = error ? '這個 email 已經登記過囉，上架會通知妳 🐻' : '登記好了！App 上架那天會寄信通知妳 🐻';
+      setTimeout(() => { const c = document.getElementById('app-waitlist-card'); if (c) c.style.display = 'none'; }, 3000);
+    } else {
+      msg.style.color = '#b3402c'; msg.textContent = '登記沒有成功，請稍後再試一次。';
+    }
+  };
+  window.addEventListener('load', () => setTimeout(initAppWaitlist, 1200));
+})();
+</script>
+
 
 <!-- ================= Bear AI 版模組（只存在 app-ai.html） ================= -->
 <style>

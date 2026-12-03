@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App 上架通知 | Bear 財務駕駛艙</title>
+<meta name="description" content="Bear 財務駕駛艙 iPhone App 即將上架 App Store，留下 email，上架第一時間通知妳。">
+<link rel="icon" href="favicon.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #efe2d2; --dot: #ddc5aa; --card: #fffaf3; --text: #3d2e25; --muted: #8a6a55; --accent: #b8876b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; line-height: 1.7;
+    background-color: var(--bg); background-image: radial-gradient(var(--dot) 6px, transparent 7px), radial-gradient(var(--dot) 6px, transparent 7px); background-size: 70px 70px; background-position: 0 0, 35px 35px; }
+  main { max-width: 520px; margin: 0 auto; padding: 40px 16px 56px; }
+  .card { background: var(--card); border-radius: 32px; padding: 32px 22px 26px; box-shadow: 0 18px 44px rgba(61,46,37,.14); text-align: center; }
+  .icon { display: block; margin: 0 auto; width: 110px; height: 110px; border-radius: 26px; box-shadow: 0 10px 24px rgba(61,46,37,.2); }
+  .badge { display: inline-block; margin-top: 16px; background: #4f3a2d; color: #fff; font-weight: 800; font-size: 0.85rem; padding: 4px 14px; border-radius: 99px; }
+  h1 { font-family: "Noto Serif TC", serif; font-weight: 900; font-size: 1.75rem; line-height: 1.35; margin: 12px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  ul { text-align: left; list-style: none; padding: 0; margin: 0 auto 22px; max-width: 360px; }
+  li { padding: 8px 0; border-bottom: 1px dashed #eadfd3; font-weight: 600; }
+  li:last-child { border-bottom: none; }
+  form { display: flex; flex-direction: column; gap: 10px; }
+  input[type=email] { width: 100%; font-size: 1rem; padding: 15px 16px; border-radius: 16px; border: 1px solid #e3d5c6; background: #fff; color: var(--text); }
+  input[type=email]:focus { outline: 2px solid var(--accent); }
+  button { border: none; border-radius: 16px; padding: 15px; font-size: 1.05rem; font-weight: 800; color: #fff; cursor: pointer; background: linear-gradient(135deg, #5c4b42 0%, #b8876b 100%); }
+  button:disabled { opacity: .6; }
+  .msg { min-height: 1.6em; margin-top: 10px; font-weight: 700; }
+  .msg.ok { color: #3f7a4b; }
+  .msg.err { color: #b3402c; }
+  .note { font-size: 0.82rem; color: var(--muted); margin-top: 14px; }
+  .note a, .back a { color: var(--accent); }
+  .back { text-align: center; margin-top: 18px; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <img class="icon" src="app-store-icon.png" alt="Bear 財務駕駛艙 App 圖示">
+    <div class="badge">即將上架 App Store</div>
+    <h1>Bear 財務駕駛艙<br>iPhone App</h1>
+    <p class="sub">留下 email，上架第一時間通知妳</p>
+    <ul>
+      <li>✍️ 打一句話，熊熊幫妳記帳</li>
+      <li>⏰ 每天提醒妳記帳，習慣慢慢養成</li>
+      <li>🔐 Face ID 解鎖，帳本只有妳看得到</li>
+      <li>☁️ 跟網頁版同一個帳號，資料自動同步</li>
+    </ul>
+    <form id="f">
+      <input type="email" id="email" required autocomplete="email" inputmode="email" placeholder="妳的 email" maxlength="254">
+      <button type="submit" id="btn">上架時通知我</button>
+    </form>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="note">這個 email 只用來寄一封「App 上架通知」，寄出後就會刪除，不會寄其他信。詳見<a href="privacy.html">隱私權政策</a>。</p>
+  </div>
+  <p class="back"><a href="app.html">先用網頁版財務駕駛艙 →</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script>
+  const client = supabase.createClient('https://hpgzgbxvszcoftfwrccw.supabase.co', 'sb_publishable_u4tYPXHYZmcmHmG51iIJUA__WZW5sky', { auth: { persistSession: false } });
+  const source = (new URLSearchParams(location.search).get('from') || 'waitlist-page').replace(/[^a-z0-9_-]/gi, '').slice(0, 40) || 'waitlist-page';
+  const f = document.getElementById('f'), btn = document.getElementById('btn'), msg = document.getElementById('msg'), input = document.getElementById('email');
+  try { if (localStorage.getItem('bear_app_waitlist_joined') === 'yes') { msg.className = 'msg ok'; msg.textContent = '妳已經登記囉，上架會第一時間通知妳 🐻'; } } catch (e) {}
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = input.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = 'msg err'; msg.textContent = 'email 格式好像不太對，再檢查一下～'; return; }
+    btn.disabled = true; btn.textContent = '登記中…'; msg.textContent = '';
+    const { error } = await client.from('app_waitlist').insert({ email, source });
+    btn.disabled = false; btn.textContent = '上架時通知我';
+    if (!error || error.code === '23505') {
+      try { localStorage.setItem('bear_app_waitlist_joined', 'yes'); } catch (e2) {}
+      msg.className = 'msg ok';
+      msg.textContent = error ? '這個 email 已經登記過囉，上架會通知妳 🐻' : '登記好了！App 上架那天會寄信通知妳 🐻';
+      input.value = '';
+    } else {
+      msg.className = 'msg err'; msg.textContent = '登記沒有成功，請稍後再試一次。';
+    }
+  });
+</script>
+</body>
+</html>
