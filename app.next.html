@@ -5083,7 +5083,7 @@ function getSharedBudgetSummary(cycleTx) {
                         <div class="form-group"><label>卡片名稱</label><input type="text" data-card-field="name" data-card-id="${card.id}" value="${card.name || ''}" placeholder="例如：富邦 J 卡"></div>
                         <div class="form-group"><label>發卡銀行（選填）</label><input type="text" data-card-field="bank" data-card-id="${card.id}" value="${card.bank || ''}" placeholder="例如：富邦"></div>
                         <div class="form-group"><label>本期額度提醒線（選填）</label><input type="number" step="any" inputmode="decimal" data-card-field="limit" data-card-id="${card.id}" value="${card.limit || ''}" placeholder="例如：30000"></div>
-                        <div class="dx-card-days"><div class="form-group"><label>結帳日</label><div class="dx-day-input"><span>每月</span><input type="number" min="1" max="31" inputmode="numeric" data-card-field="closeDay" data-card-id="${card.id}" value="${card.closeDay || ''}" placeholder="20"><span>號</span></div></div><div class="form-group"><label>繳費日</label><div class="dx-day-input"><span>每月</span><input type="number" min="1" max="31" inputmode="numeric" data-card-field="dueDay" data-card-id="${card.id}" value="${(String(card.dueDay || '').match(/\d+/) || [''])[0]}" placeholder="15"><span>號</span></div></div></div>
+                        <div class="dx-card-days"><div class="form-group"><label>結帳日</label><div class="dx-day-input"><span>每月</span><input type="number" min="1" max="31" inputmode="numeric" data-card-field="closeDay" data-card-id="${card.id}" value="${card.closeDay || ''}" placeholder="20"><span>號</span></div></div><div class="form-group"><label>繳費日</label><div class="dx-day-input"><span>每月</span><input type="number" min="1" max="31" inputmode="numeric" value="${(String(card.dueDay || '').match(/\d+/) || [''])[0]}" placeholder="15" oninput="this.nextElementSibling.value = this.value ? ('每月 ' + this.value + ' 號') : ''"><input type="hidden" data-card-field="dueDay" data-card-id="${card.id}" value="${String(card.dueDay || '').replace(/"/g, '&quot;')}"><span>號</span></div></div></div>
                     </div>
                 `).join('');
             }
@@ -8893,7 +8893,7 @@ function dxOpenBudgetWizard() {
     const prev = dxStats(prevDate);
     const state = getBudgetStateForDate(date, cur.tx);
     const prevState = getBudgetStateForDate(prevDate, prev.tx);
-    const groups = ['固定支出', '變動支出'].map(m => ({ main: m, envs: [...new Set([...(state.envelopes[m] || []), ...(userEnvelopes[m] || []), ...(prevState.envelopes[m] || [])])] }));
+    const groups = ['固定支出', '變動支出'].map(m => ({ main: m, envs: [...new Set([...(state.envelopes[m] || []), ...(userEnvelopes[m] || [])])] }));
     const alloc = {};
     groups.forEach(g => {
         if (g.envs.length) g.envs.forEach(env => { alloc[env] = Number(state.budgets[env]) || Number(budgets[env]) || 0; });

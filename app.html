@@ -463,6 +463,204 @@
         .planned-save-chip-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
         .planned-save-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background: rgba(184,135,107,0.1); border:1px solid rgba(184,135,107,0.16); color: var(--accent-deep); font-size: 0.76rem; font-weight: 700; }
 
+        /* ===== 測試版大修 dx- ===== */
+        .dx-top { display:flex; justify-content:space-between; align-items:center; margin:2px 4px 6px; }
+        .dx-hello { font-size:1.15rem; font-weight:700; color:var(--text-primary); }
+        .dx-privacy { cursor:pointer; color:var(--text-secondary); font-size:0.82rem; font-weight:600; }
+        .dx-link { background:none; border:none; color:var(--accent); font-size:0.78rem; font-weight:600; cursor:pointer; padding:0; font-family:inherit; }
+        .dx-hero { background:linear-gradient(160deg,#fffaf3 0%,#f6eadd 100%); padding:22px 20px 18px; }
+        .dx-hero-label { display:flex; justify-content:space-between; align-items:center; font-size:0.86rem; color:var(--text-secondary); font-weight:600; }
+        .dx-hero-num { font-family:'Montserrat',sans-serif; font-size:2.9rem; font-weight:700; color:var(--text-primary); line-height:1.15; margin:6px 0 10px; letter-spacing:-0.01em; }
+        .dx-formula { display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:0.8rem; color:var(--text-secondary); margin-bottom:14px; }
+        .dx-f-item { background:rgba(255,255,255,0.7); border:1px solid var(--line-soft); border-radius:999px; padding:3px 10px; white-space:nowrap; }
+        .dx-f-item b { color:var(--text-primary); }
+        .dx-f-item[onclick] { cursor:pointer; }
+        .dx-f-item i { font-size:0.6rem; }
+        .dx-bar { height:10px; border-radius:999px; background:var(--bar-bg); overflow:hidden; }
+        .dx-bar-fill { height:100%; width:0; border-radius:999px; background:var(--accent); transition:width .4s; }
+        .dx-bar-meta { display:flex; justify-content:space-between; font-size:0.76rem; color:var(--text-secondary); margin-top:7px; }
+        .dx-bar-meta b { color:var(--text-primary); }
+        .dx-hero-actions { display:flex; gap:8px; margin-top:14px; }
+        .dx-hero-actions button { flex:1; border:1px solid var(--line-soft); background:#fff; color:var(--accent-deep); border-radius:14px; padding:10px 6px; font-size:0.8rem; font-weight:700; font-family:inherit; cursor:pointer; }
+        .dx-quick { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:4px 0 18px; }
+        .dx-quick button { background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:0.76rem; color:var(--text-secondary); font-weight:600; font-family:inherit; cursor:pointer; padding:0; }
+        .dx-q-icon { width:52px; height:52px; border-radius:50%; background:#fbeee2; color:var(--accent-deep); display:flex; align-items:center; justify-content:center; font-size:1.15rem; box-shadow:0 6px 14px rgba(92,75,66,0.08); }
+        .dx-quick button:active .dx-q-icon { transform:scale(0.94); }
+        .dx-remind { padding:18px 18px 14px; }
+        .dx-remind-head { display:flex; align-items:center; gap:8px; font-weight:700; color:var(--text-primary); margin-bottom:6px; }
+        .dx-remind-count { margin-left:auto; min-width:22px; height:22px; border-radius:11px; background:var(--danger); color:#fff; font-size:0.72rem; display:flex; align-items:center; justify-content:center; padding:0 6px; }
+        .dx-remind-row { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid rgba(184,135,107,0.12); cursor:pointer; }
+        .dx-remind-row:last-of-type { border-bottom:none; }
+        .dx-r-icon { width:34px; height:34px; flex:0 0 34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.85rem; }
+        .dx-r-icon.danger { background:rgba(217,122,114,0.14); color:var(--danger); }
+        .dx-r-icon.warn { background:rgba(217,180,74,0.16); color:#b08a24; }
+        .dx-r-icon.info { background:rgba(125,168,199,0.16); color:#4f7fa3; }
+        .dx-r-icon.ok { background:rgba(126,184,137,0.16); color:#4e8f5a; }
+        .dx-r-text { flex:1; min-width:0; }
+        .dx-r-title { font-size:0.88rem; font-weight:700; color:var(--text-primary); }
+        .dx-r-sub { font-size:0.74rem; color:var(--text-secondary); margin-top:2px; line-height:1.45; }
+        .dx-r-amt { font-weight:700; font-size:0.88rem; color:var(--text-primary); white-space:nowrap; }
+        .dx-r-amt.danger { color:var(--danger); }
+        .dx-remind-foot { font-size:0.74rem; color:var(--text-secondary); margin-top:8px; }
+
+        /* 記帳頁 */
+        #add-sync-status { display:none !important; }
+        .add-quick-amount #input-amount { font-size:2rem; font-weight:700; text-align:center; padding:14px 12px; font-family:'Montserrat',sans-serif; }
+        .dx-chipified { display:none !important; }
+        .dx-chips { display:flex; flex-wrap:wrap; gap:7px; }
+        .dx-chip { border:1px solid var(--line-soft); background:#fff; color:var(--text-primary); border-radius:999px; padding:8px 14px; font-size:0.84rem; font-weight:600; font-family:inherit; cursor:pointer; }
+        .dx-chip.active { background:var(--accent-deep); border-color:var(--accent-deep); color:#fff; }
+        .dx-chips.dx-main .dx-chip { flex:1 1 auto; text-align:center; }
+        .dx-optional { font-weight:400; font-size:0.72rem; color:var(--text-secondary); margin-left:6px; }
+        .dx-last-hint { font-size:0.74rem; color:var(--accent-deep); background:#fbeee2; border-radius:10px; padding:6px 10px; margin:-4px 0 12px; }
+
+        /* 設定頁：分組選單 */
+        #page-settings:not(.dx-sub) > .card:not(#settings-shortcuts-top),
+        #page-settings:not(.dx-sub) > .achievement-banner,
+        #page-settings.dx-sub > .card:not(.dx-active),
+        #page-settings.dx-sub > .page-intro,
+        #page-settings.dx-sub > .achievement-banner { display:none !important; }
+        #page-settings .section-top-back, #page-settings .section-back-top, #settings-floating-top-btn { display:none !important; }
+        .dx-subbar { display:none; align-items:center; gap:10px; margin:-6px 0 12px; }
+        #page-settings.dx-sub .dx-subbar { display:flex; }
+        .dx-subbar button { background:none; border:none; color:var(--accent-deep); font-weight:700; font-size:0.95rem; font-family:inherit; cursor:pointer; padding:6px 4px; }
+        .dx-subbar span { font-size:0.8rem; color:var(--text-secondary); }
+        #settings-shortcuts-top { background:none; box-shadow:none; border:none; padding:0; }
+        .dx-menu-group { font-size:0.76rem; font-weight:700; color:var(--text-secondary); margin:18px 6px 8px; letter-spacing:0.04em; }
+        .dx-menu-group:first-child { margin-top:2px; }
+        .dx-menu-list { background:var(--card-bg); border-radius:20px; box-shadow:0 10px 24px rgba(92,75,66,0.05); border:1px solid var(--line-soft); overflow:hidden; }
+        .dx-menu-list > button, .dx-menu-list > a { display:flex; align-items:center; gap:12px; width:100%; background:none; border:none; border-bottom:1px solid rgba(184,135,107,0.12); padding:13px 16px; font-family:inherit; text-align:left; cursor:pointer; color:var(--text-primary); text-decoration:none; }
+        .dx-menu-list > :last-child { border-bottom:none; }
+        .dx-m-icon { width:32px; height:32px; flex:0 0 32px; border-radius:10px; background:#fbeee2; color:var(--accent-deep); display:flex; align-items:center; justify-content:center; font-size:0.85rem; }
+        .dx-m-text { flex:1; font-size:0.9rem; font-weight:600; }
+        .dx-m-val { font-size:0.76rem; color:var(--text-secondary); white-space:nowrap; max-width:42%; overflow:hidden; text-overflow:ellipsis; }
+        .dx-menu-list > * > i:last-child { color:#c9b8aa; font-size:0.75rem; }
+
+        /* 復盤頁 */
+        .dx-rv-hero { background:linear-gradient(160deg,#fffaf3 0%,#f6eadd 100%); }
+        .dx-rv-kicker { font-size:0.76rem; color:var(--text-secondary); font-weight:700; }
+        .dx-rv-big { font-size:1.15rem; font-weight:700; color:var(--text-primary); line-height:1.6; margin:6px 0 4px; }
+        .dx-rv-big b.neg { color:var(--danger); }
+        .dx-rv-big b.pos { color:#4e8f5a; }
+        .dx-rv-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:12px; }
+        .dx-rv-cell { background:rgba(255,255,255,0.75); border:1px solid var(--line-soft); border-radius:14px; padding:10px 12px; }
+        .dx-rv-cell .k { font-size:0.72rem; color:var(--text-secondary); }
+        .dx-rv-cell .v { font-size:1.02rem; font-weight:700; color:var(--text-primary); margin-top:2px; }
+        .dx-rv-cell .d { font-size:0.7rem; margin-top:2px; color:var(--text-secondary); }
+        .dx-rv-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(184,135,107,0.12); font-size:0.86rem; }
+        .dx-rv-row:last-child { border-bottom:none; }
+        .dx-rv-row .sub { font-size:0.72rem; color:var(--text-secondary); margin-top:2px; }
+        .dx-up { color:var(--danger); font-weight:700; }
+        .dx-down { color:#4e8f5a; font-weight:700; }
+        .dx-step { display:flex; gap:12px; padding:12px 0; border-bottom:1px solid rgba(184,135,107,0.12); }
+        .dx-step:last-child { border-bottom:none; }
+        .dx-step-num { width:26px; height:26px; flex:0 0 26px; border-radius:50%; background:var(--accent-deep); color:#fff; font-size:0.78rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+        .dx-step-title { font-size:0.88rem; font-weight:700; color:var(--text-primary); }
+        .dx-step-desc { font-size:0.78rem; color:var(--text-secondary); line-height:1.6; margin-top:3px; }
+        .dx-empty { font-size:0.82rem; color:var(--text-secondary); text-align:center; padding:8px 0; }
+        /* ===== 第二波 ===== */
+        .dx-adv { margin-top:10px; }
+        .dx-adv summary { font-size:0.8rem; color:var(--accent-deep); cursor:pointer; font-weight:600; list-style:none; }
+        .dx-adv summary::-webkit-details-marker { display:none; }
+        .dx-adv-note { font-size:0.72rem; color:var(--text-secondary); line-height:1.55; margin-top:6px; }
+        .dx-search { display:flex; align-items:center; gap:8px; background:var(--input-bg); border:1px solid var(--line-soft); border-radius:14px; padding:0 12px; margin-bottom:10px; }
+        .dx-search i { color:var(--text-secondary); font-size:0.85rem; }
+        .dx-search input { border:none !important; background:transparent !important; box-shadow:none !important; margin:0 !important; padding:11px 0 !important; flex:1; min-width:0; }
+        .dx-scroll { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+        .dx-scroll::-webkit-scrollbar { display:none; }
+        .dx-scroll .dx-chip { flex:0 0 auto; padding:6px 12px; font-size:0.78rem; }
+        .dx-tx-count { font-size:0.74rem; color:var(--text-secondary); margin:6px 2px 4px; }
+        .dx-badge { display:inline-block; font-size:0.62rem; font-weight:700; border-radius:6px; padding:1px 5px; margin-left:4px; vertical-align:1px; }
+        .dx-badge.want { background:#fbe3dc; color:#b5654a; }
+        .dx-badge.need { background:#e3efe5; color:#4e8f5a; }
+        .dx-badge.impulse { background:#fff1c9; color:#9a7414; }
+        .dx-badge.temp { background:#e5eef6; color:#4f7fa3; }
+        .dx-card-days { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .dx-day-input { display:flex; align-items:center; gap:6px; font-size:0.85rem; color:var(--text-secondary); }
+        .dx-day-input input { width:100%; min-width:0; margin:0 !important; text-align:center; }
+        .dx-card-hint { font-size:0.72rem; color:var(--text-secondary); margin-top:-4px; }
+
+        /* 預算 4 步驟 */
+        .dx-bw { padding:20px 18px 0 !important; display:flex; flex-direction:column; }
+        .dx-bw-head { display:flex; justify-content:space-between; align-items:flex-start; }
+        .dx-bw-kicker { font-size:0.74rem; color:var(--text-secondary); font-weight:700; }
+        .dx-bw-title { font-size:1.15rem; font-weight:700; color:var(--text-primary); }
+        .dx-bw-close { background:none; border:none; font-size:1.1rem; color:var(--text-secondary); cursor:pointer; padding:4px; }
+        .dx-bw-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:14px 0 16px; }
+        .dx-bw-dot { background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:4px; font-size:0.72rem; color:var(--text-secondary); font-family:inherit; cursor:pointer; padding:0; }
+        .dx-bw-dot span { width:28px; height:28px; border-radius:50%; background:var(--bar-bg); color:var(--text-secondary); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.8rem; }
+        .dx-bw-dot.done span { background:#7eb889; color:#fff; }
+        .dx-bw-dot.on span { background:var(--accent-deep); color:#fff; }
+        .dx-bw-dot.on { color:var(--text-primary); font-weight:700; }
+        .dx-bw-q { font-size:1.05rem; font-weight:700; color:var(--text-primary); }
+        .dx-bw-sub { font-size:0.78rem; color:var(--text-secondary); line-height:1.6; margin:4px 0 12px; }
+        .dx-bw-money { display:flex; align-items:center; gap:8px; background:var(--input-bg); border:1px solid var(--line-soft); border-radius:16px; padding:0 16px; margin-bottom:10px; }
+        .dx-bw-money span { font-size:1.3rem; color:var(--accent-deep); font-weight:700; }
+        .dx-bw-money input { border:none !important; background:transparent !important; box-shadow:none !important; font-size:1.8rem; font-weight:700; padding:10px 0 !important; margin:0 !important; width:100%; font-family:'Montserrat',sans-serif; }
+        .dx-bw-ref { font-size:0.76rem; color:var(--text-secondary); line-height:1.65; background:#fbf4ec; border-radius:12px; padding:10px 12px; margin:10px 0 4px; }
+        .dx-bw-group { border:1px solid var(--line-soft); border-radius:16px; padding:10px 12px; margin-bottom:10px; }
+        .dx-bw-gtitle { display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom:4px; }
+        .dx-bw-row { display:flex; align-items:center; gap:10px; padding:6px 0; border-top:1px dashed rgba(184,135,107,0.15); }
+        .dx-bw-row:first-of-type { border-top:none; }
+        .dx-bw-name { flex:1; font-size:0.86rem; color:var(--text-primary); min-width:0; }
+        .dx-bw-name small { display:block; font-size:0.68rem; color:var(--text-secondary); }
+        .dx-bw-row input { width:110px; flex:0 0 110px; margin:0 !important; text-align:right; padding:8px 10px !important; }
+        .dx-bw-sum { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+        .dx-bw-sum > div { background:#fbf4ec; border-radius:14px; padding:10px 12px; }
+        .dx-bw-sum span { display:block; font-size:0.72rem; color:var(--text-secondary); }
+        .dx-bw-sum b { font-size:1rem; color:var(--text-primary); }
+        .dx-bw-sum small { font-size:0.7rem; color:var(--text-secondary); margin-left:4px; }
+        .dx-bw-foot { position:sticky; bottom:0; background:#fff; display:flex; align-items:center; gap:8px; padding:12px 0 16px; margin-top:8px; border-top:1px solid var(--line-soft); }
+        .dx-bw-left { flex:1; display:flex; flex-direction:column; }
+        .dx-bw-left span { font-size:0.7rem; color:var(--text-secondary); }
+        .dx-bw-left b { font-size:1.15rem; font-family:'Montserrat',sans-serif; }
+        .dx-bw-btn { border:none; background:var(--accent-deep); color:#fff; border-radius:14px; padding:11px 16px; font-weight:700; font-family:inherit; font-size:0.88rem; cursor:pointer; }
+        .dx-bw-btn.ghost { background:#fff; color:var(--accent-deep); border:1px solid var(--line-soft); }
+        .dx-bw-btn:disabled { opacity:0.45; }
+
+        /* 復盤：做得好、筆記 */
+        .dx-good { background:rgba(126,184,137,0.12); border-radius:14px; padding:10px 12px; margin-top:10px; }
+        .dx-good-title { font-size:0.76rem; font-weight:700; color:#4e8f5a; margin-bottom:4px; }
+        .dx-good-row { font-size:0.84rem; color:var(--text-primary); line-height:1.7; }
+        .dx-good-row i { color:#4e8f5a; font-size:0.72rem; margin-right:4px; }
+        .dx-prev-note { background:#fbf4ec; border-left:3px solid var(--accent); border-radius:10px; padding:10px 12px; font-size:0.84rem; line-height:1.6; color:var(--text-primary); margin-bottom:12px; }
+        .dx-prev-note .k { font-size:0.72rem; color:var(--text-secondary); font-weight:700; margin-bottom:2px; }
+        #dx-note-text { width:100%; resize:vertical; font-family:inherit; }
+
+        /* 分析：消費地圖 */
+        .dx-map-nav { display:flex; align-items:center; gap:6px; font-size:0.8rem; font-weight:600; color:var(--text-secondary); }
+        .dx-map-nav button { background:none; border:none; color:var(--accent-deep); cursor:pointer; padding:2px 6px; }
+        .dx-map-sub { font-size:0.74rem; color:var(--text-secondary); margin:-8px 0 10px; }
+        .dx-cal-head, .dx-cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+        .dx-cal-head div { text-align:center; font-size:0.7rem; color:var(--text-secondary); padding-bottom:2px; }
+        .dx-cal-cell { position:relative; aspect-ratio:1/1.05; border:none; border-radius:10px; background:#f6f0e9; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-family:inherit; cursor:pointer; padding:0; color:var(--text-primary); }
+        .dx-cal-cell .n { font-size:0.72rem; font-weight:600; }
+        .dx-cal-cell .v { font-size:0.56rem; opacity:0.85; }
+        .dx-cal-cell.l1 { background:#f6dfcd; } .dx-cal-cell.l2 { background:#eebd9c; } .dx-cal-cell.l3 { background:#d9926a; color:#fff; } .dx-cal-cell.l4 { background:#b5654a; color:#fff; }
+        .dx-cal-cell.sel { outline:2px solid var(--accent-deep); outline-offset:1px; }
+        .dx-cal-cell.today .n { text-decoration:underline; }
+        .dx-cal-cell .fx, .dx-cal-legend .fx { position:absolute; top:4px; right:4px; width:5px; height:5px; border-radius:50%; background:#7da8c7; }
+        .dx-cal-legend { display:flex; justify-content:space-between; font-size:0.68rem; color:var(--text-secondary); margin-top:8px; }
+        .dx-cal-legend span { display:flex; align-items:center; gap:3px; position:relative; }
+        .dx-cal-legend .fx { position:static; display:inline-block; }
+        .dx-cal-legend i[class^=l] { width:12px; height:12px; border-radius:3px; display:inline-block; }
+        .dx-cal-legend .l1 { background:#f6dfcd; } .dx-cal-legend .l2 { background:#eebd9c; } .dx-cal-legend .l3 { background:#d9926a; } .dx-cal-legend .l4 { background:#b5654a; }
+        .dx-cal-day { margin-top:12px; background:#fbf4ec; border-radius:14px; padding:8px 12px; }
+        .dx-cal-day .k { font-size:0.76rem; font-weight:700; color:var(--text-secondary); padding-top:4px; }
+        .dx-obs { margin-top:12px; font-size:0.8rem; color:var(--text-primary); line-height:1.7; border-top:1px dashed rgba(184,135,107,0.2); padding-top:10px; }
+        .dx-tiles { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .dx-tile { background:#fbf4ec; border-radius:14px; padding:10px 12px; min-width:0; }
+        .dx-tile .t { font-size:0.8rem; font-weight:700; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .dx-tile .a { font-size:1rem; font-weight:700; color:var(--text-primary); margin-top:2px; }
+        .dx-tile .a small { font-size:0.7rem; color:var(--text-secondary); margin-left:4px; font-weight:600; }
+        .dx-tile-bar { height:5px; background:#eadfd3; border-radius:3px; margin:6px 0 5px; overflow:hidden; }
+        .dx-tile-bar i { display:block; height:100%; background:var(--accent); border-radius:3px; }
+        .dx-tile .m { font-size:0.66rem; color:var(--text-secondary); }
+
+        /* 預備金截止日 */
+        .dx-goal { position:relative; margin-top:8px; padding:8px 10px; background:rgba(200,156,99,0.1); border-radius:10px; font-size:0.74rem; color:var(--text-primary); line-height:1.55; cursor:pointer; }
+        .dx-goal input[type=month] { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0 !important; cursor:pointer; }
+
     </style>
 </head>
 <body>
@@ -990,65 +1188,42 @@
     </div>
 
 <div id="page-settings" class="page">
+        <div class="dx-subbar" id="dx-subbar"><button type="button" onclick="dxCloseSettingsSection()"><i class="fas fa-chevron-left"></i> 設定</button><span id="dx-subbar-title"></span></div>
         <div class="page-intro">
             <div class="section-kicker"><i class="fas fa-feather-pointed"></i> 系統語氣設定</div>
-            <div class="page-intro-title">不把功能堆滿，而是讓你每次回來都知道怎麼開始。</div>
-            <div class="page-intro-desc">設定頁是在替未來的自己整理路線：分類命名、預算配置、備份保護，都會決定這個系統是不是用得下去。</div>
+            <div class="page-intro-title">設定</div>
+            <div class="page-intro-desc">點一項進去改，改完按左上「‹ 設定」回來。</div>
         </div>
         <div class="card settings-shortcut-card" id="settings-shortcuts-top">
-            <div class="card-title" style="margin-bottom:12px;">設定捷徑</div>
-            <div class="settings-shortcut-list">
-                <button type="button" class="settings-shortcut-item" onclick="scrollToSettingsSection('settings-payment-tools')">
-                    <div class="settings-shortcut-left">
-                        <div class="settings-shortcut-icon"><i class="fas fa-credit-card"></i></div>
-                        <div class="settings-shortcut-text">
-                            <div class="settings-shortcut-title">付款工具設定</div>
-                            <div class="settings-shortcut-sub">信用卡、電子支付、預設付款方式</div>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right settings-shortcut-arrow"></i>
-                </button>
-                <button type="button" class="settings-shortcut-item" onclick="scrollToSettingsSection('settings-categories')">
-                    <div class="settings-shortcut-left">
-                        <div class="settings-shortcut-icon"><i class="fas fa-tags"></i></div>
-                        <div class="settings-shortcut-text">
-                            <div class="settings-shortcut-title">替每一筆錢命名與安排</div>
-                            <div class="settings-shortcut-sub">支出分類、袋子命名、預算整理</div>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right settings-shortcut-arrow"></i>
-                </button>
-                <button type="button" class="settings-shortcut-item" onclick="scrollToSettingsSection('settings-records')">
-                    <div class="settings-shortcut-left">
-                        <div class="settings-shortcut-icon"><i class="fas fa-receipt"></i></div>
-                        <div class="settings-shortcut-text">
-                            <div class="settings-shortcut-title">回頭看你記下的每一步</div>
-                            <div class="settings-shortcut-sub">快速跳到記帳明細回顧</div>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right settings-shortcut-arrow"></i>
-                </button>
-                <button type="button" class="settings-shortcut-item" onclick="scrollToSettingsSection('settings-cloud')">
-                    <div class="settings-shortcut-left">
-                        <div class="settings-shortcut-icon"><i class="fas fa-cloud"></i></div>
-                        <div class="settings-shortcut-text">
-                            <div class="settings-shortcut-title">雲端同步</div>
-                            <div class="settings-shortcut-sub">登入、同步、載回雲端資料</div>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right settings-shortcut-arrow"></i>
-                </button>
-                <button type="button" class="settings-shortcut-item" onclick="scrollToSettingsSection('settings-backup')">
-                    <div class="settings-shortcut-left">
-                        <div class="settings-shortcut-icon"><i class="fas fa-download"></i></div>
-                        <div class="settings-shortcut-text">
-                            <div class="settings-shortcut-title">下載備份</div>
-                            <div class="settings-shortcut-sub">JSON、Excel、CSV、匯入與清空</div>
-                        </div>
-                    </div>
-                    <i class="fas fa-chevron-right settings-shortcut-arrow"></i>
-                </button>
+            
+            <div class="dx-menu">
+                <div class="dx-menu-group">記帳設定</div>
+                <div class="dx-menu-list">
+                    <button type="button" onclick="dxOpenBudgetWizard()"><span class="dx-m-icon"><i class="fas fa-wand-magic-sparkles"></i></span><span class="dx-m-text">編這期預算（4 步驟）</span><span class="dx-m-val" id="dx-m-wizard"></span><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="dxOpenSettingsSection('settings-cycle')"><span class="dx-m-icon"><i class="fas fa-calendar-day"></i></span><span class="dx-m-text">發薪日／每期起始日</span><span class="dx-m-val" id="dx-m-cycle"></span><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="dxOpenSettingsSection('settings-categories')"><span class="dx-m-icon"><i class="fas fa-tags"></i></span><span class="dx-m-text">支出分類與預算</span><span class="dx-m-val" id="dx-m-cats"></span><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="dxOpenSettingsSection('settings-income-cats')"><span class="dx-m-icon"><i class="fas fa-sack-dollar"></i></span><span class="dx-m-text">收入項目</span><span class="dx-m-val" id="dx-m-income"></span><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="dxOpenSettingsSection('settings-payment-tools')"><span class="dx-m-icon"><i class="fas fa-credit-card"></i></span><span class="dx-m-text">付款工具（信用卡、電子支付）</span><span class="dx-m-val" id="dx-m-pay"></span><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="dx-menu-group">紀錄與目標</div>
+                <div class="dx-menu-list">
+                    <button type="button" onclick="dxOpenSettingsSection('settings-records')"><span class="dx-m-icon"><i class="fas fa-receipt"></i></span><span class="dx-m-text">記帳明細</span><span class="dx-m-val" id="dx-m-records"></span><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="switchPage('milestones')"><span class="dx-m-icon"><i class="fas fa-medal"></i></span><span class="dx-m-text">底氣里程碑</span><span class="dx-m-val"></span><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="switchPage('shared')"><span class="dx-m-icon"><i class="fas fa-heart-circle-plus"></i></span><span class="dx-m-text">夫妻／情侶共同帳戶</span><span class="dx-m-val"></span><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="openGuideModal()"><span class="dx-m-icon"><i class="fas fa-seedling"></i></span><span class="dx-m-text">新手 3 題快速設定</span><span class="dx-m-val"></span><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="dx-menu-group">帳號與資料</div>
+                <div class="dx-menu-list">
+                    <button type="button" onclick="dxOpenSettingsSection('settings-cloud')"><span class="dx-m-icon"><i class="fas fa-cloud"></i></span><span class="dx-m-text">雲端同步與帳號</span><span class="dx-m-val" id="dx-m-cloud"></span><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="dxOpenSettingsSection('settings-backup')"><span class="dx-m-icon"><i class="fas fa-download"></i></span><span class="dx-m-text">備份、匯出、匯入</span><span class="dx-m-val" id="dx-m-backup"></span><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="dx-menu-group">其他</div>
+                <div class="dx-menu-list">
+                    <a href="support.html" target="_blank" rel="noopener"><span class="dx-m-icon"><i class="fas fa-circle-question"></i></span><span class="dx-m-text">使用說明與客服</span><span class="dx-m-val"></span><i class="fas fa-arrow-up-right-from-square"></i></a>
+                    <a href="privacy.html" target="_blank" rel="noopener"><span class="dx-m-icon"><i class="fas fa-shield-halved"></i></span><span class="dx-m-text">隱私權政策</span><span class="dx-m-val"></span><i class="fas fa-arrow-up-right-from-square"></i></a>
+                </div>
             </div>
+
             <div class="settings-version-note" id="settings-shortcut-version">目前版本載入中</div>
             <div class="version-update-banner hidden" id="version-update-banner">
                 <div class="version-update-title"><i class="fas fa-rotate"></i> 看起來妳現在開的是舊版本</div>
@@ -1068,9 +1243,9 @@
             <i class="fas fa-chevron-right" style="font-size:1.2rem;"></i>
         </div>
 
-        <div class="card">
+        <div class="card" id="settings-cycle">
             <div class="section-top-back"><button type="button" class="mini-link-btn" onclick="scrollToSettingsSection('settings-shortcuts-top')"><i class="fas fa-arrow-up"></i> 點我回到最上方</button></div>
-            <div class="card-title">系統節奏設定</div>
+            <div class="card-title">發薪日／每期起始日</div>
             <div class="form-group">
                 <label>每月帳單起始日 (發薪日結算)</label>
                 <div style="display:flex; align-items:center; gap:10px;">
@@ -1130,6 +1305,7 @@
             <div class="card-title">替每一筆錢命名與安排</div>
             <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:0;">* 點擊文字框可自訂專屬名稱。<br>* 若想刪除請點擊垃圾桶（刪光為0袋時，代表該大類不細分，可直接設定總預算）。</p>
             
+            <button type="button" class="btn" style="margin:0 0 14px;" onclick="dxOpenBudgetWizard()"><i class="fas fa-wand-magic-sparkles"></i> 用 4 步驟編這期預算</button>
             <div id="budget-settings-container"></div>
 
             <button class="btn-outline" style="border-color:#ccc; color:#888; font-size:0.85rem; margin-top:20px;" onclick="resetEnvelopesToDefault()">
@@ -1141,11 +1317,11 @@
         <div class="card" id="settings-records">
             <div class="section-top-back"><button type="button" class="mini-link-btn" onclick="scrollToSettingsSection('settings-shortcuts-top')"><i class="fas fa-arrow-up"></i> 點我回到最上方</button></div>
             <div class="card-title">回頭看：妳已經記下的每一步</div>
-            <ul class="tx-list" id="full-tx-list"></ul>
+            <div id="dx-txfilter"></div><ul class="tx-list" id="full-tx-list"></ul>
             <div class="section-back-top"><button type="button" class="mini-link-btn" onclick="scrollToSettingsSection('settings-shortcuts-top')"><i class="fas fa-arrow-up"></i> 點我回到最上方</button></div>
         </div>
 
-        <div class="card">
+        <div class="card" id="settings-shared-entry">
             <div class="section-top-back"><button type="button" class="mini-link-btn" onclick="scrollToSettingsSection('settings-shortcuts-top')"><i class="fas fa-arrow-up"></i> 點我回到最上方</button></div>
             <div class="card-title">夫妻 / 情侶共同帳戶</div>
             <div class="soft-note" style="margin-bottom:14px;">共同花費更適合獨立成一個小帳戶。它有自己的預算、分類和明細，不會和妳的個人預算混在一起。</div>
@@ -1314,6 +1490,22 @@
     </div>
 
     
+    <div id="dx-bw-modal" class="modal-overlay">
+        <div class="modal-content dx-bw" style="max-width:460px;">
+            <div class="dx-bw-head">
+                <div><div class="dx-bw-kicker" id="dx-bw-cycle">這期預算</div><div class="dx-bw-title">4 步驟編預算</div></div>
+                <button type="button" class="dx-bw-close" onclick="dxCloseBudgetWizard()" aria-label="關閉">✕</button>
+            </div>
+            <div class="dx-bw-steps" id="dx-bw-steps"></div>
+            <div id="dx-bw-body"></div>
+            <div class="dx-bw-foot">
+                <div class="dx-bw-left"><span>待分配</span><b id="dx-bw-left">$0</b></div>
+                <button type="button" class="dx-bw-btn ghost" id="dx-bw-prev" onclick="dxBwGo(-1)">上一步</button>
+                <button type="button" class="dx-bw-btn" id="dx-bw-next" onclick="dxBwGo(1)">下一步</button>
+            </div>
+        </div>
+    </div>
+
     <div id="sync-conflict-modal" class="modal-overlay">
         <div class="modal-content" style="text-align:left; max-width:460px;">
             <div class="sync-conflict-title">
@@ -1615,7 +1807,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.02-2';
+        const APP_VERSION = 'v2026.12.06-1';
 
         function isStandaloneDisplayMode() {
             try {
@@ -3438,7 +3630,7 @@ function compareLocalAndCloud(cloudRow) {
             updateVersionBadges();
             requestAnimationFrame(updateSettingsFloatingTopButton);
             if(pageId === 'dash') { dashboardViewDate = new Date(); currentChartFilter = null; renderDashboard(); }
-            if(pageId === 'settings') { renderList(); renderBudgetSettings(); renderBackupStatus(); initSharedBudgetForm(); renderPaymentSettings(); renderIncomeCatSettings(); } 
+            if(pageId === 'settings') { if (typeof dxCloseSettingsSection === 'function') dxCloseSettingsSection(true); renderList(); renderBudgetSettings(); renderBackupStatus(); initSharedBudgetForm(); renderPaymentSettings(); renderIncomeCatSettings(); } 
             if(pageId === 'analysis') { renderPaymentAnalysisPage(); } 
             if(pageId === 'add') { initBatchEntry(false); bindBatchButtons(); renderRecentCombos(); }
             if(pageId === 'shop') { resetShop(); renderShoppingList(); }
@@ -4891,7 +5083,7 @@ function getSharedBudgetSummary(cycleTx) {
                         <div class="form-group"><label>卡片名稱</label><input type="text" data-card-field="name" data-card-id="${card.id}" value="${card.name || ''}" placeholder="例如：富邦 J 卡"></div>
                         <div class="form-group"><label>發卡銀行（選填）</label><input type="text" data-card-field="bank" data-card-id="${card.id}" value="${card.bank || ''}" placeholder="例如：富邦"></div>
                         <div class="form-group"><label>本期額度提醒線（選填）</label><input type="number" step="any" inputmode="decimal" data-card-field="limit" data-card-id="${card.id}" value="${card.limit || ''}" placeholder="例如：30000"></div>
-                        <div class="form-group"><label>繳款日 / 註記（選填）</label><input type="text" data-card-field="dueDay" data-card-id="${card.id}" value="${card.dueDay || ''}" placeholder="例如：每月 12 號"></div>
+                        <div class="dx-card-days"><div class="form-group"><label>結帳日</label><div class="dx-day-input"><span>每月</span><input type="number" min="1" max="31" inputmode="numeric" data-card-field="closeDay" data-card-id="${card.id}" value="${card.closeDay || ''}" placeholder="20"><span>號</span></div></div><div class="form-group"><label>繳費日</label><div class="dx-day-input"><span>每月</span><input type="number" min="1" max="31" inputmode="numeric" value="${(String(card.dueDay || '').match(/\d+/) || [''])[0]}" placeholder="15" oninput="this.nextElementSibling.value = this.value ? ('每月 ' + this.value + ' 號') : ''"><input type="hidden" data-card-field="dueDay" data-card-id="${card.id}" value="${String(card.dueDay || '').replace(/"/g, '&quot;')}"><span>號</span></div></div></div>
                     </div>
                 `).join('');
             }
@@ -4958,7 +5150,7 @@ function getSharedBudgetSummary(cycleTx) {
             paymentSettings.defaultWalletId = document.getElementById('setting-default-wallet')?.value || '';
         }
 
-        function scrollToSettingsSection(id) {
+        function scrollToSettingsSection(id) { if (typeof dxOpenSettingsSection === 'function') { if (id === 'settings-shortcuts-top') dxCloseSettingsSection(); else dxOpenSettingsSection(id); return; }
             const target = document.getElementById(id);
             if (!target) return;
             const header = document.querySelector('header');
@@ -8537,5 +8729,326 @@ function exportToExcel() {
 })();
 </script>
 
+<script>
+// ===== 測試版大修 dx- =====
+var dxNeedWant = '';
+var dxChipSelects = [];
+const dxMoney = n => '$' + formatMoney(Math.round(Number(n) || 0));
+const dxEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dxJs = s => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+// ---------- 共用：算一期的數字 ----------
+function dxStats(dateObj) {
+    const cycle = getCycleBoundary(dateObj, sysSettings.cycleStart);
+    const tx = transactions.filter(t => { const d = new Date(t.date); d.setHours(0, 0, 0, 0); return d >= cycle.start && d <= cycle.end; });
+    let income = 0, expense = 0, save = 0, card = 0, temp = 0;
+    const impulse = { total: 0, n: 0, byDay: {} };
+    const cats = {}, mainSpent = { '固定支出': 0, '變動支出': 0 }, nw = { need: 0, want: 0, none: 0 };
+    tx.forEach(t => {
+        const a = Number(t.amount) || 0;
+        if (t.type === 'income') income += a;
+        else if (t.type === 'save') save += a;
+        else if (t.type === 'expense') {
+            if (t.sharedMeta && t.sharedMeta.enabled) return;
+            if (t.method === 'card') card += a;
+            if (t.mainCategory === '預存支出') return;
+            expense += a;
+            if (mainSpent[t.mainCategory] !== undefined) mainSpent[t.mainCategory] += a;
+            const k = t.category || '未分類';
+            if (!cats[k]) cats[k] = { spent: 0, main: t.mainCategory, count: 0, last: null, lastAmt: 0 };
+            cats[k].spent += a; cats[k].count++;
+            if (!cats[k].last || t.date > cats[k].last) { cats[k].last = t.date; cats[k].lastAmt = a; }
+            if (t.needWant === 'need') nw.need += a; else if (t.needWant === 'want') nw.want += a; else nw.none += a;
+            if (t.temporary) { temp += a; cats[k].temp = (cats[k].temp || 0) + a; }
+            if (t.impulse) { impulse.total += a; impulse.n++; const wd = new Date(t.date).getDay(); impulse.byDay[wd] = (impulse.byDay[wd] || 0) + a; }
+        }
+    });
+    let st = { envelopes: userEnvelopes, budgets: budgets, masterBudgets: masterBudgets };
+    try { st = getBudgetStateForDate(dateObj, tx); } catch (e) { }
+    const budgetRows = [];
+    ['固定支出', '變動支出'].forEach(m => {
+        const envs = (st.envelopes && st.envelopes[m]) || [];
+        if (envs.length === 0) {
+            const b = Number(st.masterBudgets && st.masterBudgets[m]) || 0;
+            if (b > 0) budgetRows.push({ name: m + '（總額）', budget: b, spent: mainSpent[m] || 0, main: m });
+        } else {
+            envs.forEach(env => {
+                const b = Number(st.budgets && st.budgets[env]) || 0;
+                if (b > 0) budgetRows.push({ name: env, budget: b, spent: (cats[env] && cats[env].spent) || 0, temp: (cats[env] && cats[env].temp) || 0, main: m });
+            });
+        }
+    });
+    return { cycle, tx, income, expense, save, card, cats, nw, budgetRows, temp, impulse, key: getCycleConfigKey(dateObj) };
+}
+function dxPrevDate(cycle) { const d = new Date(cycle.start); d.setDate(d.getDate() - 1); return d; }
+function dxTimeStatus(cycle) {
+    const now = getCycleBoundary(new Date(), sysSettings.cycleStart);
+    if (cycle.start.getTime() < now.start.getTime()) return 'past';
+    if (cycle.start.getTime() > now.start.getTime()) return 'future';
+    return 'current';
+}
+function dxMd(dateStr) { const d = new Date(dateStr); return `${d.getMonth() + 1}/${d.getDate()}`; }
+
+
+function dxScrollTo(el) {
+    if (!el) return;
+    const header = document.querySelector('header');
+    const y = el.getBoundingClientRect().top + window.pageYOffset - (header ? header.offsetHeight + 12 : 12);
+    window.scrollTo({ top: Math.max(y, 0), behavior: 'smooth' });
+}
+
+// ---------- 設定頁 ----------
+const DX_SECTION_TITLES = { 'settings-cycle': '發薪日／每期起始日', 'settings-categories': '支出分類與預算', 'settings-income-cats': '收入項目', 'settings-payment-tools': '付款工具', 'settings-records': '記帳明細', 'settings-cloud': '雲端同步與帳號', 'settings-backup': '備份、匯出、匯入' };
+function dxOpenSettingsSection(id) {
+    const page = document.getElementById('page-settings');
+    if (!page.classList.contains('active')) switchPage('settings');
+    const target = document.getElementById(id);
+    const card = target && (target.parentElement === page ? target : target.closest('#page-settings > .card'));
+    if (!card) return;
+    page.querySelectorAll(':scope > .card').forEach(c => c.classList.toggle('dx-active', c === card));
+    page.classList.add('dx-sub');
+    document.getElementById('dx-subbar-title').innerText = DX_SECTION_TITLES[card.id] || '';
+    window.scrollTo(0, 0);
+    if (target !== card) setTimeout(() => dxScrollTo(target), 60);
+}
+function dxCloseSettingsSection(silent) {
+    const page = document.getElementById('page-settings');
+    if (!page) return;
+    page.classList.remove('dx-sub');
+    page.querySelectorAll(':scope > .card.dx-active').forEach(c => c.classList.remove('dx-active'));
+    renderDxSettingsMenu();
+    if (!silent) window.scrollTo(0, 0);
+}
+function renderDxSettingsMenu() {
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+    set('dx-m-cycle', `每月 ${sysSettings.cycleStart || 1} 號`);
+    const envCount = ['固定支出', '變動支出', '預存支出'].reduce((n, m) => n + ((userEnvelopes[m] || []).length), 0);
+    set('dx-m-cats', envCount ? `${envCount} 個分類` : '');
+    try { set('dx-m-income', `${getIncomeCats().length} 項`); } catch (e) { }
+    const cards = (paymentSettings.cards || []).length, wallets = (paymentSettings.wallets || []).length;
+    set('dx-m-pay', [cards ? `${cards} 張卡` : '', wallets ? `${wallets} 個電支` : ''].filter(Boolean).join('、') || '尚未設定');
+    set('dx-m-records', `${transactions.length} 筆`);
+    set('dx-m-backup', (typeof backupMeta !== 'undefined' && backupMeta.lastManualBackup) ? `上次 ${formatRelativeTime(backupMeta.lastManualBackup)}` : '還沒下載過');
+    getCurrentUser().then(u => set('dx-m-cloud', u ? '已登入' : '未登入')).catch(() => set('dx-m-cloud', '未登入'));
+}
+
+
+// ===== 測試版第二波 dx- =====
+function dxSaveSys(reason) {
+    localStorage.setItem('bear_sys_settings', JSON.stringify(sysSettings));
+    try { writeAutoBackup(reason || 'dx-settings'); } catch (e) { }
+}
+function dxSysBag(name) { if (!sysSettings[name] || typeof sysSettings[name] !== 'object') sysSettings[name] = {}; return sysSettings[name]; }
+function dxGetSaveTarget(key) { return Number((sysSettings.dxSaveTargets || {})[key]) || 0; }
+function dxToday0() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+function dxIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
+
+// ---------- 2. 記帳明細：篩選搜尋 ----------
+var dxTxQ = '', dxTxKind = 'all';
+const DX_TX_KINDS = [['all', '全部'], ['expense', '支出'], ['income', '收入'], ['save', '存預備金'], ['card', '刷卡']];
+function dxTxMatch(t) {
+    const k = dxTxKind;
+    if (k === 'expense' && t.type !== 'expense') return false;
+    if (k === 'income' && t.type !== 'income') return false;
+    if (k === 'save' && t.type !== 'save') return false;
+    if (k === 'want' && t.needWant !== 'want') return false;
+    if (k === 'impulse' && !t.impulse) return false;
+    if (k === 'temporary' && !t.temporary) return false;
+    if (k === 'card' && !(t.method === 'card' || t.fundingCardId)) return false;
+    if (dxTxQ) {
+        const hay = [t.category, t.note, t.mainCategory, t.amount, t.date, t.transferLabel].join(' ').toLowerCase();
+        if (!dxTxQ.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+    }
+    return true;
+}
+function dxRenderTxFilterBar() {
+    const box = document.getElementById('dx-txfilter');
+    if (!box) return;
+    if (!box.dataset.ready) {
+        box.dataset.ready = '1';
+        box.innerHTML = `<div class="dx-search"><i class="fas fa-magnifying-glass"></i><input type="search" id="dx-tx-q" placeholder="搜尋：全聯、午餐、500…" oninput="dxTxQ=this.value.trim(); renderList();"></div>
+            <div class="dx-chips dx-scroll" id="dx-tx-kinds">${DX_TX_KINDS.map(([v, l]) => `<button type="button" class="dx-chip" data-v="${v}" onclick="dxTxKind='${v}'; renderList();">${l}</button>`).join('')}</div>
+            <div class="dx-tx-count" id="dx-tx-count"></div>`;
+    }
+    box.querySelectorAll('#dx-tx-kinds .dx-chip').forEach(b => b.classList.toggle('active', b.dataset.v === dxTxKind));
+}
+function dxTxBadges(t) {
+    let s = '';
+    if (t.needWant === 'want') s += '<span class="dx-badge want">想要</span>';
+    else if (t.needWant === 'need') s += '<span class="dx-badge need">需要</span>';
+    if (t.impulse) s += '<span class="dx-badge impulse">⚡衝動</span>';
+    if (t.temporary) s += '<span class="dx-badge temp">臨時</span>';
+    return s;
+}
+
+
+// ---------- 4. 預算 4 步驟 ----------
+var dxBw = null;
+const DX_BW_STEPS = ['收入', '存多少', '分配', '完成'];
+function dxOpenBudgetWizard() {
+    const date = new Date(dashboardViewDate);
+    const cur = dxStats(date);
+    const prevDate = dxPrevDate(cur.cycle);
+    const prev = dxStats(prevDate);
+    const state = getBudgetStateForDate(date, cur.tx);
+    const prevState = getBudgetStateForDate(prevDate, prev.tx);
+    const groups = ['固定支出', '變動支出'].map(m => ({ main: m, envs: [...new Set([...(state.envelopes[m] || []), ...(userEnvelopes[m] || [])])] }));
+    const alloc = {};
+    groups.forEach(g => {
+        if (g.envs.length) g.envs.forEach(env => { alloc[env] = Number(state.budgets[env]) || Number(budgets[env]) || 0; });
+        else alloc['__master__' + g.main] = Number(state.masterBudgets[g.main]) || 0;
+    });
+    const savedIncome = Number((sysSettings.dxBudgetIncome || {})[cur.key]) || 0;
+    dxBw = {
+        step: 0, date, key: cur.key, label: cur.cycle.label, groups, alloc, prevState, prev, cur,
+        income: savedIncome || cur.income || prev.income || 0,
+        save: dxGetSaveTarget(cur.key) || dxGetSaveTarget(prev.key) || 0
+    };
+    document.getElementById('dx-bw-cycle').innerText = `${cur.cycle.label} 預算`;
+    dxBwRender();
+    document.getElementById('dx-bw-modal').classList.add('show');
+}
+function dxCloseBudgetWizard() { document.getElementById('dx-bw-modal').classList.remove('show'); }
+function dxBwAllocTotal() { return Object.values(dxBw.alloc).reduce((s, v) => s + (Number(v) || 0), 0); }
+function dxBwLeft() { return (Number(dxBw.income) || 0) - (Number(dxBw.save) || 0) - dxBwAllocTotal(); }
+function dxBwUpdateLeft() {
+    const left = dxBwLeft();
+    const el = document.getElementById('dx-bw-left');
+    el.innerText = (left < 0 ? '−' : '') + dxMoney(Math.abs(left));
+    el.style.color = left < 0 ? 'var(--danger)' : (left === 0 ? '#4e8f5a' : 'var(--text-primary)');
+    const tot = document.getElementById('dx-bw-groupsum');
+    if (tot) tot.innerText = dxMoney(dxBwAllocTotal());
+}
+function dxBwGroupTotal(g) { return g.envs.length ? g.envs.reduce((s, e) => s + (Number(dxBw.alloc[e]) || 0), 0) : (Number(dxBw.alloc['__master__' + g.main]) || 0); }
+function dxBwRender() {
+    const s = dxBw.step;
+    document.getElementById('dx-bw-steps').innerHTML = DX_BW_STEPS.map((l, i) => `<button type="button" class="dx-bw-dot ${i < s ? 'done' : ''} ${i === s ? 'on' : ''}" onclick="dxBwGoTo(${i})"><span>${i < s ? '✓' : i + 1}</span>${l}</button>`).join('');
+    const body = document.getElementById('dx-bw-body');
+    const inc = Number(dxBw.income) || 0;
+    if (s === 0) {
+        body.innerHTML = `<div class="dx-bw-q">這期預計有多少收入？</div>
+            <div class="dx-bw-sub">薪水加上其他固定會進來的錢。不確定就先填薪水。</div>
+            <div class="dx-bw-money"><span>$</span><input type="number" inputmode="numeric" id="dx-bw-income" value="${inc || ''}" placeholder="0" oninput="dxBw.income=Number(this.value)||0; dxBwUpdateLeft();"></div>
+            <div class="dx-chips">${dxBw.cur.income ? `<button type="button" class="dx-chip" onclick="dxBwSet('income', ${dxBw.cur.income})">這期已記 ${dxMoney(dxBw.cur.income)}</button>` : ''}${dxBw.prev.income ? `<button type="button" class="dx-chip" onclick="dxBwSet('income', ${dxBw.prev.income})">跟上期一樣 ${dxMoney(dxBw.prev.income)}</button>` : ''}</div>`;
+    } else if (s === 1) {
+        const life = Math.max(inc - (Number(dxBw.save) || 0), 0);
+        body.innerHTML = `<div class="dx-bw-q">這期想先存多少？</div>
+            <div class="dx-bw-sub">先決定要存的錢，剩下的才拿來分配生活費。存錢會記在「存入預備金」。</div>
+            <div class="dx-bw-money"><span>$</span><input type="number" inputmode="numeric" id="dx-bw-save" value="${dxBw.save || ''}" placeholder="0" oninput="dxBw.save=Number(this.value)||0; dxBwRender1Life();"></div>
+            <div class="dx-chips">${[10, 20, 30].map(p => `<button type="button" class="dx-chip" onclick="dxBwSet('save', ${Math.round(inc * p / 100 / 100) * 100})">收入的 ${p}%・${dxMoney(Math.round(inc * p / 100 / 100) * 100)}</button>`).join('')}</div>
+            <div class="dx-bw-ref" id="dx-bw-life"></div>`;
+        dxBwRender1Life();
+    } else if (s === 2) {
+        const prevBud = dxBw.prevState;
+        body.innerHTML = `<div class="dx-bw-q">把生活費分到每一類</div>
+            <div class="dx-bw-sub">分到下面的「待分配」變成 $0 就完成了。灰色小字是上期實際花了多少。</div>
+            <div class="dx-chips" style="margin-bottom:10px;"><button type="button" class="dx-chip" onclick="dxBwFill('last')">沿用上個月預算</button><button type="button" class="dx-chip" onclick="dxBwFill('actual')">照上期實際花費</button><button type="button" class="dx-chip" onclick="dxBwFill('zero')">全部清空</button></div>
+            ${dxBw.groups.map(g => `<div class="dx-bw-group"><div class="dx-bw-gtitle">${g.main === '固定支出' ? '🏠 固定支出（每月一定要付的）' : '💸 變動支出（日常生活費）'}<span id="dx-bw-g-${g.main}">${dxMoney(dxBwGroupTotal(g))}</span></div>
+                ${(g.envs.length ? g.envs : ['__master__' + g.main]).map(env => {
+                    const name = env.startsWith('__master__') ? `${g.main}（總額）` : env;
+                    const last = env.startsWith('__master__') ? 0 : ((dxBw.prev.cats[env] && dxBw.prev.cats[env].spent) || 0);
+                    return `<div class="dx-bw-row"><div class="dx-bw-name">${dxEsc(name)}${last ? `<small>上期花 ${dxMoney(last)}</small>` : ''}</div><input type="number" inputmode="numeric" data-env="${dxEsc(env)}" value="${dxBw.alloc[env] || ''}" placeholder="0" oninput="dxBw.alloc[this.dataset.env]=Number(this.value)||0; dxBwRefreshGroups();"></div>`;
+                }).join('')}</div>`).join('')}
+            <div class="dx-bw-ref">預存金（年度大筆、醫療…）在首頁「預備金」設定目標，不用在這裡分。</div>`;
+    } else {
+        const left = dxBwLeft();
+        const fixed = dxBwGroupTotal(dxBw.groups[0]), vari = dxBwGroupTotal(dxBw.groups[1]);
+        body.innerHTML = `<div class="dx-bw-q">${left === 0 ? '每一塊錢都有位置了 🎉' : (left > 0 ? `還有 ${dxMoney(left)} 沒分配` : `超出收入 ${dxMoney(-left)}`)}</div>
+            <div class="dx-bw-sub">${left === 0 ? '確認沒問題就存起來，首頁會照這個預算提醒妳。' : (left > 0 ? '可以加進存錢，或留在「變動支出」當緩衝。' : '回上一步把某幾類調低一點，或少存一點。')}</div>
+            <div class="dx-bw-sum">
+                <div><span>收入</span><b>${dxMoney(inc)}</b></div>
+                <div><span>先存起來</span><b>${dxMoney(dxBw.save)}</b><small>${inc ? Math.round((dxBw.save || 0) / inc * 100) : 0}%</small></div>
+                <div><span>固定支出</span><b>${dxMoney(fixed)}</b><small>${inc ? Math.round(fixed / inc * 100) : 0}%</small></div>
+                <div><span>變動支出</span><b>${dxMoney(vari)}</b><small>${inc ? Math.round(vari / inc * 100) : 0}%</small></div>
+            </div>
+            ${left > 0 ? `<div class="dx-chips"><button type="button" class="dx-chip" onclick="dxBw.save=(Number(dxBw.save)||0)+${left}; dxBwRender();">把 ${dxMoney(left)} 加進存錢</button></div>` : ''}`;
+    }
+    document.getElementById('dx-bw-prev').style.visibility = s === 0 ? 'hidden' : 'visible';
+    const next = document.getElementById('dx-bw-next');
+    next.innerText = s === 3 ? '完成，存起來' : '下一步';
+    next.disabled = s === 3 && dxBwLeft() < 0;
+    dxBwUpdateLeft();
+}
+function dxBwRender1Life() {
+    const inc = Number(dxBw.income) || 0, save = Number(dxBw.save) || 0;
+    const el = document.getElementById('dx-bw-life');
+    if (!el) return;
+    el.innerHTML = inc ? `存下 <b>${dxMoney(save)}</b>（${Math.round(save / inc * 100)}%）後，生活費有 <b>${dxMoney(Math.max(inc - save, 0))}</b>。<br>參考比例：固定支出 ≤ 50%（${dxMoney(inc * 0.5)}）、變動支出 ≤ 30%（${dxMoney(inc * 0.3)}）、存錢 ≥ 20%（${dxMoney(inc * 0.2)}），依妳的生活調整就好。` : '先回上一步填收入，這裡會幫妳算。';
+    dxBwUpdateLeft();
+}
+function dxBwRefreshGroups() {
+    dxBw.groups.forEach(g => { const el = document.getElementById('dx-bw-g-' + g.main); if (el) el.innerText = dxMoney(dxBwGroupTotal(g)); });
+    dxBwUpdateLeft();
+}
+function dxBwSet(field, v) { dxBw[field] = v; dxBwRender(); }
+function dxBwFill(mode) {
+    Object.keys(dxBw.alloc).forEach(env => {
+        if (mode === 'zero') dxBw.alloc[env] = 0;
+        else if (mode === 'last') {
+            if (env.startsWith('__master__')) dxBw.alloc[env] = Number(dxBw.prevState.masterBudgets[env.replace('__master__', '')]) || 0;
+            else dxBw.alloc[env] = Number(dxBw.prevState.budgets[env]) || 0;
+        } else if (mode === 'actual') {
+            if (env.startsWith('__master__')) { const m = env.replace('__master__', ''); dxBw.alloc[env] = Math.ceil(Object.values(dxBw.prev.cats).filter(c => c.main === m).reduce((s, c) => s + c.spent, 0) / 100) * 100; }
+            else dxBw.alloc[env] = Math.ceil(((dxBw.prev.cats[env] && dxBw.prev.cats[env].spent) || 0) / 100) * 100;
+        }
+    });
+    dxBwRender();
+}
+function dxBwGoTo(i) { dxBw.step = Math.max(0, Math.min(3, i)); dxBwRender(); }
+function dxBwGo(d) {
+    if (d > 0 && dxBw.step === 0 && !(Number(dxBw.income) > 0)) { alert('先填這期預計的收入喔！'); return; }
+    if (d > 0 && dxBw.step === 3) { dxBwSave(); return; }
+    dxBwGoTo(dxBw.step + d);
+}
+function dxBwSave() {
+    if (dxBwLeft() < 0) return;
+    const state = getEditableBudgetState(dxBw.date);
+    dxBw.groups.forEach(g => {
+        if (g.envs.length) {
+            // 保留所有分類（包含這期還沒用到的），記帳頁才不會少分類
+            state.envelopes[g.main] = [...new Set([...(state.envelopes[g.main] || []), ...g.envs])];
+            g.envs.forEach(env => { state.budgets[env] = Number(dxBw.alloc[env]) || 0; });
+        }
+        else state.masterBudgets[g.main] = Number(dxBw.alloc['__master__' + g.main]) || 0;
+    });
+    budgetCycleConfigs[dxBw.key] = state;
+    if (getCycleConfigKey(dxBw.date) === getCycleConfigKey(new Date())) applyBudgetStateToGlobals(state);
+    persistBudgetCycleConfigs();
+    dxSysBag('dxSaveTargets')[dxBw.key] = Number(dxBw.save) || 0;
+    dxSysBag('dxBudgetIncome')[dxBw.key] = Number(dxBw.income) || 0;
+    dxSaveSys('dx-budget-wizard');
+    dxCloseBudgetWizard();
+    renderDashboard();
+    if (document.getElementById('page-settings').classList.contains('active')) { renderBudgetSettings(); renderDxSettingsMenu(); }
+    showAppToast(`${dxBw.label} 的預算編好了`, 'ok');
+}
+
+
+// ---------- 掛上原本的流程（只有設定頁） ----------
+(function () {
+    const _renderList = renderList;
+    renderList = function () {
+        dxRenderTxFilterBar();
+        const countEl = document.getElementById('dx-tx-count');
+        if (dxTxKind === 'all' && !dxTxQ) { if (countEl) countEl.innerText = ''; return _renderList.apply(this, arguments); }
+        const all = transactions, expanded = historyExpandedMonths;
+        const hit = all.filter(dxTxMatch);
+        transactions = hit;
+        historyExpandedMonths = new Proxy({}, { get: () => true });
+        try { _renderList.apply(this, arguments); } finally { transactions = all; historyExpandedMonths = expanded; }
+        if (countEl) countEl.innerText = `找到 ${hit.length} 筆${hit.length ? `，合計 ${dxMoney(hit.reduce((s, t) => s + (Number(t.amount) || 0), 0))}` : ''}`;
+        if (!hit.length) document.getElementById('full-tx-list').innerHTML = '<div class="dx-empty">沒有符合的紀錄</div>';
+    };
+    const _renderMenu = renderDxSettingsMenu;
+    renderDxSettingsMenu = function () {
+        _renderMenu.apply(this, arguments);
+        const el = document.getElementById('dx-m-wizard');
+        if (el) { try { const s = dxStats(new Date()); el.innerText = s.budgetRows.length ? '已編' : '還沒編'; } catch (e) { } }
+    };
+    try { renderDxSettingsMenu(); } catch (e) { console.warn('dx menu', e); }
+})();
+
+</script>
 </body>
 </html>
