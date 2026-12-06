@@ -1,5 +1,5 @@
 {
-  "_說明": "教學與新功能清單。新增一筆放在 items 最前面；type 只能是 tutorial（新手教學）或 feature（新功能）；video／poster 可省略（只放文字）；chapters 的 t 是秒數。id 一旦發布就不要改（用來記錄看過沒）。 首頁小卡用 card（短標題）與 cardSub（一句話），沒填就用 title。",
+  "_說明": "教學與新功能清單。新增一筆放在 items 最前面（新手教學依清單順序推給新用戶，先後有意義就照想看的順序排）；type 只能是 tutorial（新手教學）或 feature（新功能）；video／poster 可省略（只放文字）；chapters 的 t 是秒數。id 一旦發布就不要改（用來記錄看過沒）。 首頁小卡用 card（短標題）與 cardSub（一句話），沒填就用 title。 images 是圖片教學（直式 9:16，左右滑）。",
   "items": [
     {
       "id": "feature-settings-2026-12",
@@ -44,6 +44,33 @@
       ],
       "card": "4 步開始用",
       "cardSub": "46 秒影片，看完就知道怎麼開始"
+    },
+    {
+      "id": "tutorial-signup-2026-12",
+      "type": "tutorial",
+      "date": "2026-12-06",
+      "title": "新手註冊教學：開好雲端帳號",
+      "desc": "開好雲端帳號，資料會備份到雲端，換手機登入就回來，也能用 AI 小幫手。左右滑看 7 步驟，信長什麼樣子也有截圖。",
+      "images": [
+        "media/signup/0.jpg",
+        "media/signup/1.jpg",
+        "media/signup/2.jpg",
+        "media/signup/3.jpg",
+        "media/signup/4.jpg",
+        "media/signup/5.jpg",
+        "media/signup/6.jpg",
+        "media/signup/7.jpg",
+        "media/signup/8.jpg"
+      ],
+      "points": [
+        "寄件者：Bear.saving",
+        "主旨：歡迎加入 Bear 財務駕駛艙 🐻",
+        "收件匣沒有，就看垃圾郵件、促銷內容",
+        "沒收到信，按「重新寄送驗證信」",
+        "用主畫面捷徑的人，驗證完回捷徑登入"
+      ],
+      "card": "註冊雲端帳號",
+      "cardSub": "7 步開好帳號，資料不怕不見"
     }
   ]
 }

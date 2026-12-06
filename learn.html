@@ -28,6 +28,9 @@
   .chapters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
   .chap { border: 1px solid #e3d5c6; background: #fff; color: var(--dark); border-radius: 14px; padding: 6px 12px; font-size: 0.86rem; font-weight: 700; cursor: pointer; font-family: inherit; }
   .chap:active { background: #f3e7da; }
+  .gallery { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -18px 6px; padding: 0 18px 8px; -webkit-overflow-scrolling: touch; }
+  .gallery img { flex: none; width: 78%; max-width: 300px; aspect-ratio: 9 / 16; border-radius: 18px; scroll-snap-align: center; background: #efe2d2; border: 1px solid var(--line); object-fit: cover; }
+  .swipe { text-align: center; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
   ul.points { margin: 6px 0 0; padding-left: 1.2em; font-size: 0.92rem; }
   .empty { text-align: center; color: var(--muted); padding: 40px 0; }
   .foot { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 24px; }
@@ -67,6 +70,7 @@
         <h2>${esc(it.title)}</h2>
         <p class="desc">${esc(it.desc)}</p>
         ${it.video ? `<div class="video"><video src="${esc(it.video)}" poster="${esc(it.poster || '')}" controls playsinline preload="none" data-id="${esc(it.id)}"></video></div>` : ''}
+        ${it.images && it.images.length ? `<div class="gallery">${it.images.map((src, i) => `<img src="${esc(src)}" alt="${esc(it.title)} 第 ${i + 1} 張" loading="lazy">`).join('')}</div><div class="swipe">← 左右滑看 ${it.images.length} 張 →</div>` : ''}
         ${it.chapters && it.chapters.length ? `<div class="chapters">${it.chapters.map(c => `<button type="button" class="chap" data-id="${esc(it.id)}" data-t="${Number(c.t) || 0}">${esc(c.label)}</button>`).join('')}</div>` : ''}
         ${it.points && it.points.length ? `<ul class="points">${it.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
       </article>`).join('');
