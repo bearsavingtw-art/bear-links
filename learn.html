@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教學與新功能 | Bear 財務駕駛艙</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+  :root { --bg: #f8f4ef; --card: #fffdf9; --text: #5c4b42; --muted: #8f8076; --accent: #b8876b; --line: #eadfd3; --dark: #3d2e25; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; line-height: 1.7; }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 64px; }
+  .back { display: inline-block; margin-bottom: 14px; font-size: 0.9rem; text-decoration: none; color: var(--accent); }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; color: var(--dark); }
+  .lead { color: var(--muted); font-size: 0.92rem; margin: 0 0 16px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab { border: 1px solid #e3d5c6; background: #fff; color: var(--text); border-radius: 99px; padding: 7px 16px; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: inherit; }
+  .tab.on { background: var(--dark); color: #fff; border-color: var(--dark); }
+  .item { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 18px; margin-bottom: 16px; scroll-margin-top: 16px; }
+  .meta { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; }
+  .kind { font-weight: 800; border-radius: 99px; padding: 2px 10px; color: #fff; }
+  .kind.tutorial { background: #8a6a55; } .kind.feature { background: #c2723f; }
+  .new { font-weight: 900; color: #fff; background: #e0533d; border-radius: 99px; padding: 1px 8px; font-size: 0.72rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 6px; color: var(--dark); line-height: 1.45; }
+  .desc { font-size: 0.93rem; margin: 0 0 10px; }
+  .video { position: relative; width: 100%; max-width: 360px; margin: 8px auto 10px; border-radius: 20px; overflow: hidden; background: #2b211b; aspect-ratio: 9 / 16; }
+  .video video { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .chapters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chap { border: 1px solid #e3d5c6; background: #fff; color: var(--dark); border-radius: 14px; padding: 6px 12px; font-size: 0.86rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .chap:active { background: #f3e7da; }
+  ul.points { margin: 6px 0 0; padding-left: 1.2em; font-size: 0.92rem; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+  .foot { text-align: center; font-size: 0.85rem; color: var(--muted); margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" id="back" href="app.html">← 回到財務駕駛艙</a>
+  <h1>教學與新功能</h1>
+  <p class="lead">第一次用先看「新手教學」；駕駛艙有新功能時，也會放在這裡。</p>
+  <div class="tabs">
+    <button class="tab on" data-f="all" type="button">全部</button>
+    <button class="tab" data-f="tutorial" type="button">📘 新手教學</button>
+    <button class="tab" data-f="feature" type="button">✨ 新功能</button>
+  </div>
+  <div id="list"><div class="empty">載入中…</div></div>
+  <p class="foot">有問題歡迎到<a href="support.html" style="color:var(--accent);">使用說明與客服</a>找 Bear。</p>
+</main>
+<script>
+  const SEEN_KEY = 'bear_learn_seen_v1';
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const getSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; } };
+  const markSeen = (id) => { try { const s = getSeen(); if (!s.includes(id)) { s.push(id); localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } } catch (e) {} };
+  const params = new URLSearchParams(location.search);
+  if (params.get('from') === 'app') document.getElementById('back').href = 'app.html';
+  let items = [], filter = params.get('id') ? 'all' : (params.get('type') || 'all');
+  const seenAtLoad = getSeen();
+
+  function render() {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.f === filter));
+    const list = items.filter(it => filter === 'all' || it.type === filter);
+    const box = document.getElementById('list');
+    if (!list.length) { box.innerHTML = '<div class="empty">這一類還沒有內容</div>'; return; }
+    box.innerHTML = list.map(it => `
+      <article class="item" id="${esc(it.id)}">
+        <div class="meta"><span class="kind ${esc(it.type)}">${it.type === 'tutorial' ? '📘 新手教學' : '✨ 新功能'}</span><span>${esc(it.date)}</span>${it.duration ? `<span>⏱ ${esc(it.duration)}</span>` : ''}${seenAtLoad.includes(it.id) ? '' : '<span class="new">NEW</span>'}</div>
+        <h2>${esc(it.title)}</h2>
+        <p class="desc">${esc(it.desc)}</p>
+        ${it.video ? `<div class="video"><video src="${esc(it.video)}" poster="${esc(it.poster || '')}" controls playsinline preload="none" data-id="${esc(it.id)}"></video></div>` : ''}
+        ${it.chapters && it.chapters.length ? `<div class="chapters">${it.chapters.map(c => `<button type="button" class="chap" data-id="${esc(it.id)}" data-t="${Number(c.t) || 0}">${esc(c.label)}</button>`).join('')}</div>` : ''}
+        ${it.points && it.points.length ? `<ul class="points">${it.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+      </article>`).join('');
+    box.querySelectorAll('video').forEach(v => v.addEventListener('play', () => markSeen(v.dataset.id)));
+    box.querySelectorAll('.chap').forEach(b => b.addEventListener('click', () => {
+      const v = box.querySelector(`video[data-id="${CSS.escape(b.dataset.id)}"]`);
+      if (!v) return;
+      const t = Number(b.dataset.t) || 0;
+      const go = () => { v.currentTime = t; v.play().catch(() => {}); };
+      if (v.readyState >= 1) go(); else { v.preload = 'auto'; v.addEventListener('loadedmetadata', go, { once: true }); v.load(); }
+    }));
+    // 沒有影片的新功能：打開這頁就算看過
+    list.filter(it => !it.video).forEach(it => markSeen(it.id));
+  }
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
+  fetch('learn.json?v=' + Date.now()).then(r => r.json()).then(d => {
+    items = (d.items || []).filter(it => it && it.id && (it.type === 'tutorial' || it.type === 'feature'));
+    render();
+    const id = params.get('id');
+    if (id) { const el = document.getElementById(id); if (el) el.scrollIntoView({ block: 'start' }); }
+  }).catch(() => { document.getElementById('list').innerHTML = '<div class="empty">內容載入失敗，請重新整理再試一次。</div>'; });
+</script>
+</body>
+</html>

@@ -661,6 +661,14 @@
         .dx-goal { position:relative; margin-top:8px; padding:8px 10px; background:rgba(200,156,99,0.1); border-radius:10px; font-size:0.74rem; color:var(--text-primary); line-height:1.55; cursor:pointer; }
         .dx-goal input[type=month] { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0 !important; cursor:pointer; }
 
+
+        #learn-card { display:flex; align-items:center; gap:12px; margin:0 0 14px; padding:12px 14px; border-radius:20px; background:#fffaf3; border:1px solid #eadfd3; box-shadow:0 8px 20px rgba(92,75,66,.08); cursor:pointer; }
+        #learn-card .lc-icon { flex:0 0 44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.3rem; background:#f3e7da; }
+        #learn-card .lc-text { flex:1; min-width:0; }
+        #learn-card .lc-text b { display:block; font-size:0.95rem; color:var(--text-primary); line-height:1.4; }
+        #learn-card .lc-text small { font-size:0.78rem; color:var(--text-secondary); }
+        #learn-card .lc-x { border:none; background:none; color:#b0a39a; font-size:1.1rem; padding:6px; cursor:pointer; }
+        .learn-dot { display:inline-block; min-width:18px; height:18px; line-height:18px; padding:0 5px; border-radius:99px; background:#e0533d; color:#fff; font-size:0.72rem; font-weight:800; text-align:center; }
     </style>
 </head>
 <body>
@@ -688,6 +696,7 @@
 
     <div id="page-dash" class="page active">
         <a href="app-ai.html" id="try-ai-banner" style="display:flex; align-items:center; gap:12px; margin:0 0 14px; padding:14px 16px; border-radius:20px; background:linear-gradient(135deg,#5c4b42 0%,#b8876b 100%); color:#fff; text-decoration:none; box-shadow:0 10px 24px rgba(92,75,66,.22);"><span style="font-size:1.6rem; line-height:1;">✨</span><span style="flex:1;"><b style="display:block; font-size:1rem;">試試 AI 版（試用中）</b><span style="font-size:0.8rem; opacity:.9;">打一句話，熊熊幫妳記帳、寫月報</span></span><span style="font-weight:800; font-size:1.1rem;">→</span></a>
+        <div id="learn-card" style="display:none;"></div>
         <div id="app-waitlist-card" class="card" style="display:none; padding:16px 16px 14px; margin-bottom:14px;">
             <div style="display:flex; align-items:center; gap:12px;">
                 <img src="app-store-icon.png" alt="" style="width:48px; height:48px; border-radius:12px; flex:0 0 auto;">
@@ -1211,6 +1220,7 @@
                     <button type="button" onclick="switchPage('milestones')"><span class="dx-m-icon"><i class="fas fa-medal"></i></span><span class="dx-m-text">底氣里程碑</span><span class="dx-m-val"></span><i class="fas fa-chevron-right"></i></button>
                     <button type="button" onclick="switchPage('shared')"><span class="dx-m-icon"><i class="fas fa-heart-circle-plus"></i></span><span class="dx-m-text">夫妻／情侶共同帳戶</span><span class="dx-m-val"></span><i class="fas fa-chevron-right"></i></button>
                     <button type="button" onclick="openGuideModal()"><span class="dx-m-icon"><i class="fas fa-seedling"></i></span><span class="dx-m-text">新手 3 題快速設定</span><span class="dx-m-val"></span><i class="fas fa-chevron-right"></i></button>
+                    <button type="button" onclick="openLearnPage()"><span class="dx-m-icon"><i class="fas fa-circle-play"></i></span><span class="dx-m-text">教學與新功能</span><span class="dx-m-val" id="dx-m-learn"></span><i class="fas fa-chevron-right"></i></button>
                 </div>
                 <div class="dx-menu-group">帳號與資料</div>
                 <div class="dx-menu-list">
@@ -6432,7 +6442,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
                             <div class="ob-group-title">${g}<small>${desc}</small></div>
                             ${((userEnvelopes && userEnvelopes[g]) || []).map(n => `<span class="ob-tag">${n}</span>`).join('') || '<span class="ob-tag">（目前沒有分類）</span>'}
                         </div>`).join('')}
-                    <div class="ob-hint">💡 下一步會打開「記帳」頁，記下今天花的第一筆錢，一杯咖啡也可以。</div>`;
+                    <div class="ob-hint">💡 下一步會打開「記帳」頁，記下今天花的第一筆錢，一杯咖啡也可以。</div><div class="ob-hint" style="margin-top:8px;">📺 想先看怎麼用？<a href="javascript:void(0)" onclick="openLearnPage('tutorial-short-2026-12')" style="color:var(--accent); font-weight:700;">看 46 秒新手教學</a></div>`;
                 nextBtn.innerText = '開始記第一筆花費';
                 skipBtn.innerText = '先逛逛，之後再記';
             }
@@ -9049,6 +9059,68 @@ function dxBwSave() {
     try { renderDxSettingsMenu(); } catch (e) { console.warn('dx menu', e); }
 })();
 
+</script>
+
+<script>
+// ===== 教學與新功能（learn.json） =====
+(function () {
+    const SEEN_KEY = 'bear_learn_seen_v1';
+    const BASE = /^https?:$/.test(location.protocol) ? '' : 'https://bearsavingtw-art.github.io/bear-links/';
+    let learnItems = [];
+    const getSeen = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; } };
+    const markSeen = (id) => { try { const s = getSeen(); if (!s.includes(id)) { s.push(id); localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } } catch (e) {} };
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    window.openLearnPage = function (id) {
+        if (id) markSeen(id);
+        const url = BASE + 'learn.html?from=app' + (id ? '&id=' + encodeURIComponent(id) : '');
+        location.href = url;
+    };
+
+    function pickCardItem() {
+        const seen = getSeen();
+        const unseen = learnItems.filter(it => !seen.includes(it.id));
+        if (!unseen.length) return null;
+        const isNew = (typeof transactions === 'undefined') || transactions.length < 5;
+        const tut = unseen.find(it => it.type === 'tutorial');
+        const feat = unseen.find(it => it.type === 'feature');
+        return isNew ? (tut || feat) : feat;  // 老用戶只提示新功能，新手教學放在設定選單裡
+    }
+
+    function renderLearnCard() {
+        const box = document.getElementById('learn-card');
+        if (!box) return;
+        const it = pickCardItem();
+        if (!it) { box.style.display = 'none'; box.innerHTML = ''; return; }
+        const tut = it.type === 'tutorial';
+        box.innerHTML = `<div class="lc-icon">${tut ? '📺' : '✨'}</div>
+            <div class="lc-text"><b>${tut ? '新手教學' : '新功能'}：${esc(it.card || it.title)}</b><small>${esc(it.cardSub || (tut ? '看完就知道怎麼開始' : '點開看看這次多了什麼'))}</small></div>
+            <button type="button" class="lc-x" aria-label="不再顯示">✕</button>`;
+        box.style.display = 'flex';
+        box.onclick = (e) => {
+            if (e.target.closest('.lc-x')) { e.stopPropagation(); markSeen(it.id); renderLearnCard(); renderLearnMenu(); return; }
+            openLearnPage(it.id);
+        };
+    }
+
+    function renderLearnMenu() {
+        const el = document.getElementById('dx-m-learn');
+        if (!el) return;
+        const seen = getSeen();
+        const n = learnItems.filter(it => !seen.includes(it.id)).length;
+        el.innerHTML = n ? `<span class="learn-dot">${n}</span>` : '';
+    }
+
+    fetch(BASE + 'learn.json?v=' + Date.now()).then(r => r.json()).then(d => {
+        learnItems = (d.items || []).filter(it => it && it.id && (it.type === 'tutorial' || it.type === 'feature'));
+        renderLearnCard(); renderLearnMenu();
+    }).catch(() => {});
+    if (typeof renderDxSettingsMenu === 'function') {
+        const _m = renderDxSettingsMenu;
+        renderDxSettingsMenu = function () { _m.apply(this, arguments); renderLearnMenu(); };
+    }
+    window.addEventListener('pageshow', () => { renderLearnCard(); renderLearnMenu(); });
+})();
 </script>
 </body>
 </html>
