@@ -77,7 +77,7 @@
             display: inline-flex; align-items: center; gap: 12px; text-decoration: none; text-align: left;
             color: var(--text-primary); padding: 7px 18px 7px 7px; border-radius: 20px;
             background: rgba(255,255,255,0.78); box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-            margin: 0 auto 18px;
+            margin: 0 auto 34px;
         }
         .nav-app img { width: 51px; height: 51px; border-radius: 12px; display: block; flex-shrink: 0; }
         .nav-app-text { display: flex; flex-direction: column; line-height: 1.3; font-family: 'Noto Serif TC', serif; }
@@ -85,12 +85,29 @@
         .nav-app-text .nav-app-tag { color: var(--accent); font-weight: 600; font-size: 0.99rem; }
         .nav-app:hover { box-shadow: 0 3px 14px rgba(176,141,133,0.3); }
         @media (max-width: 480px) {
-            .nav-app { gap: 8px; padding: 5px 12px 5px 5px; border-radius: 15px; margin-bottom: 10px; }
+            .nav-app { gap: 8px; padding: 5px 12px 5px 5px; border-radius: 15px; margin-bottom: 28px; }
             .nav-app img { width: 42px; height: 42px; border-radius: 10px; }
             .nav-app-text span { font-size: 0.9rem; }
             .nav-app-text .nav-app-tag { font-size: 0.84rem; }
         }
 
+        .nav-app { position: relative; }
+        .tap-hint {
+            position: absolute; left: 30px; bottom: -26px; display: flex; align-items: center; gap: 4px;
+            pointer-events: none; z-index: 2;
+        }
+        .tap-finger { font-size: 1.6rem; line-height: 1; display: inline-block; animation: tapBounce 1.2s ease-in-out infinite; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25)); }
+        .tap-text {
+            font-family: 'Noto Serif TC', serif; font-size: 0.78rem; font-weight: 600; white-space: nowrap;
+            color: #fff; background: var(--accent); padding: 2px 9px; border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+        @keyframes tapBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @media (max-width: 480px) {
+            .tap-hint { left: 24px; bottom: -24px; }
+            .tap-finger { font-size: 1.4rem; }
+            .tap-text { font-size: 0.72rem; }
+        }
         /* ===== Section Tab Nav (2026) ===== */
         .section-nav {
             position: sticky;
@@ -630,6 +647,7 @@
         <div class="hero-content">
             <a href="https://apps.apple.com/tw/app/bear%E8%A8%98%E5%B8%B3%E5%AD%98%E9%8C%A2/id6842302976" target="_blank" rel="noopener" class="nav-app" aria-label="iPhone App Bear記帳存錢 已上線，到 App Store 下載">
                 <img src="app-store-icon.png" alt="Bear記帳存錢 App 圖示">
+                <span class="tap-hint" aria-hidden="true"><span class="tap-finger">👆</span><span class="tap-text">點擊下載</span></span>
                 <span class="nav-app-text"><span class="nav-app-tag">【iPhone App】</span><span>Bear記帳存錢 已上線</span></span>
             </a>
             <h1>Make Ordinary<br>Life Confident.</h1>
