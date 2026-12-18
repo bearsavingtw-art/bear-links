@@ -670,6 +670,77 @@
         #learn-card .lc-x { border:none; background:none; color:#b0a39a; font-size:1.1rem; padding:6px; cursor:pointer; }
         .learn-dot { display:inline-block; min-width:18px; height:18px; line-height:18px; padding:0 5px; border-radius:99px; background:#e0533d; color:#fff; font-size:0.72rem; font-weight:800; text-align:center; }
     </style>
+<style id="cloud-ui-css">
+/* 帳號與雲端備份（新版 UI，12/18） */
+#settings-cloud > :not(#cloud-ui):not(.section-top-back) { display: none !important; }
+#cloud-ui { color: var(--text-primary, #5c4b42); }
+#cloud-ui .cu-card { background: #fffdf9; border: 1px solid #eadfd3; border-radius: 22px; padding: 18px; margin-bottom: 14px; }
+#cloud-ui .cu-h { font-weight: 900; color: #3d2e25; font-size: 1.05rem; margin-bottom: 8px; }
+#cloud-ui .cu-why { display: flex; gap: 8px; margin: 2px 0 16px; }
+#cloud-ui .cu-why span { flex: 1; text-align: center; background: #f6ece2; border-radius: 14px; padding: 9px 4px; font-size: 0.78rem; font-weight: 700; color: #6b5242; line-height: 1.35; }
+#cloud-ui .cu-why i { display: block; font-size: 1.05rem; margin-bottom: 3px; color: #b8876b; }
+#cloud-ui .cu-seg { display: flex; background: #efe5da; border-radius: 14px; padding: 4px; margin-bottom: 16px; }
+#cloud-ui .cu-seg button { flex: 1; border: 0; background: transparent; padding: 9px 0; border-radius: 11px; font-weight: 800; font-size: 0.92rem; color: #8f8076; font-family: inherit; cursor: pointer; }
+#cloud-ui .cu-seg button.on { background: #fff; color: #3d2e25; box-shadow: 0 2px 6px rgba(61,46,37,.12); }
+#cloud-ui label.cu-l { display: block; font-size: 0.85rem; font-weight: 700; margin: 0 0 6px 2px; color: #6b5242; }
+#cloud-ui .cu-in { position: relative; margin-bottom: 12px; }
+#cloud-ui .cu-in input { width: 100%; height: 46px; border: 1px solid #e3d5c6; border-radius: 14px; background: #fff; padding: 0 44px 0 14px; font-size: 16px; color: #3d2e25; font-family: inherit; margin: 0; box-sizing: border-box; }
+#cloud-ui .cu-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: #b7a99d; width: 36px; height: 36px; font-size: 1rem; cursor: pointer; }
+#cloud-ui .cu-btn { width: 100%; height: 50px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 900; font-size: 1rem; color: #fff; background: linear-gradient(135deg, #5c4b42, #b8876b); border: 0; margin-top: 8px; font-family: inherit; cursor: pointer; }
+#cloud-ui .cu-btn.ghost { background: #fff; color: #5c4b42; border: 1.5px solid #d8c5b2; font-weight: 800; }
+#cloud-ui .cu-btn.soft { background: #f3e7da; color: #5c4b42; font-weight: 800; }
+#cloud-ui .cu-btn:disabled { opacity: .55; cursor: default; }
+#cloud-ui .cu-link { display: block; width: 100%; text-align: center; font-size: 0.85rem; color: #b8876b; font-weight: 700; margin-top: 12px; border: 0; background: transparent; font-family: inherit; cursor: pointer; }
+#cloud-ui .cu-link.muted { color: #8f8076; }
+#cloud-ui .cu-tiny { font-size: 0.8rem; color: #8f8076; line-height: 1.6; margin-top: 10px; }
+#cloud-ui .cu-msg { border-radius: 14px; padding: 10px 12px; font-size: 0.86rem; line-height: 1.55; margin: 0 0 12px; font-weight: 600; }
+#cloud-ui .cu-msg.err { background: #fdecec; color: #b3261e; }
+#cloud-ui .cu-msg.info { background: #f3ede6; color: #5c4b42; }
+#cloud-ui .cu-msg.ok { background: #e5f2e6; color: #2f7a3b; }
+#cloud-ui .cu-big { text-align: center; font-size: 2.6rem; margin: 4px 0 6px; }
+#cloud-ui .cu-h3 { font-size: 1.15rem; color: #3d2e25; text-align: center; margin: 0 0 4px; font-weight: 900; }
+#cloud-ui .cu-mail { text-align: center; font-weight: 800; color: #b5654a; font-size: 0.95rem; margin-bottom: 14px; word-break: break-all; }
+#cloud-ui .cu-steps { background: #f8f1e9; border-radius: 16px; padding: 10px 14px; margin-bottom: 8px; }
+#cloud-ui .cu-steps div { font-size: 0.88rem; line-height: 1.5; padding: 5px 0; display: flex; gap: 10px; }
+#cloud-ui .cu-steps b.n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #5c4b42; color: #fff; font-size: 0.75rem; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+#cloud-ui .cu-steps small { color: #8f8076; }
+#cloud-ui .cu-acct { display: flex; align-items: center; gap: 12px; }
+#cloud-ui .cu-av { width: 46px; height: 46px; border-radius: 50%; background: #5c4b42; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.2rem; flex: none; }
+#cloud-ui .cu-e { font-weight: 800; color: #3d2e25; font-size: 0.97rem; word-break: break-all; }
+#cloud-ui .cu-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 800; border-radius: 99px; padding: 3px 10px; margin-top: 4px; }
+#cloud-ui .cu-chip.ok { background: #e5f2e6; color: #2f7a3b; }
+#cloud-ui .cu-chip.warn { background: #fdeede; color: #b5654a; }
+#cloud-ui .cu-chip.wait { background: #f3ede6; color: #6b5242; }
+#cloud-ui .cu-stat { display: flex; gap: 10px; margin: 14px 0 4px; }
+#cloud-ui .cu-stat div { flex: 1; background: #f8f1e9; border-radius: 14px; padding: 10px 12px; }
+#cloud-ui .cu-stat small { display: block; font-size: 0.75rem; color: #8f8076; }
+#cloud-ui .cu-stat b { font-size: 0.98rem; color: #3d2e25; }
+#cloud-ui .cu-menu { background: #fffdf9; border: 1px solid #eadfd3; border-radius: 22px; overflow: hidden; margin-bottom: 14px; }
+#cloud-ui .cu-menu button { display: flex; width: 100%; align-items: center; gap: 12px; padding: 15px 16px; border: 0; border-bottom: 1px solid #f0e6dc; background: transparent; font-size: 0.95rem; font-weight: 700; color: #3d2e25; font-family: inherit; text-align: left; cursor: pointer; }
+#cloud-ui .cu-menu button:last-child { border-bottom: none; }
+#cloud-ui .cu-menu .ic { width: 30px; height: 30px; border-radius: 10px; background: #f6ece2; color: #b8876b; display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem; flex: none; }
+#cloud-ui .cu-menu .r { margin-left: auto; color: #c2b4a8; font-size: 0.8rem; }
+#cloud-ui .cu-menu .danger { color: #d32f2f; }
+#cloud-ui .cu-menu .danger .ic { color: #d32f2f; background: #fdecec; }
+#cloud-ui .cu-help { padding: 4px 16px 14px; font-size: 0.86rem; line-height: 1.65; color: #5c4b42; border-bottom: 1px solid #f0e6dc; }
+#cloud-ui .cu-help p { margin: 8px 0 0; }
+#cloud-ui .cu-help b { color: #3d2e25; }
+#cloud-ui .cu-warn { background: #fff7ef; border: 1.5px solid #f0c9a6; border-radius: 22px; padding: 16px; margin-bottom: 14px; }
+#cloud-ui .cu-warn h4 { font-size: 1.02rem; color: #3d2e25; margin: 0 0 4px; }
+#cloud-ui .cu-opt { display: block; width: 100%; text-align: left; border: 1.5px solid #e3d5c6; border-radius: 18px; padding: 12px 14px; margin-top: 10px; background: #fff; position: relative; font-family: inherit; cursor: pointer; }
+#cloud-ui .cu-opt.sel { border: 2px solid #b8876b; background: #fffaf3; }
+#cloud-ui .cu-opt .t { font-weight: 900; color: #3d2e25; font-size: 0.97rem; }
+#cloud-ui .cu-opt .d { font-size: 0.78rem; color: #8f8076; margin-top: 2px; }
+#cloud-ui .cu-opt .tag { position: absolute; right: 12px; top: 12px; background: #b8876b; color: #fff; border-radius: 99px; padding: 2px 9px; font-size: 0.72rem; font-weight: 900; }
+#cloud-ui #cloud-password-panel { margin-bottom: 14px; }
+
+</style>
+<style id="ios-nav-fix-css">
+        .bottom-nav { transform: translateZ(0); -webkit-transform: translateZ(0); }
+        body.kb-open .bottom-nav, body.kb-open #ai-fab, body.kb-open .floating-top-btn { display: none !important; }
+        /* App 狀態列區：捲動時內容會從標題列上方露出來，用標題列往上延伸一塊同色底蓋住 */
+        header::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 160px; background: #f8f4ef; pointer-events: none; }
+</style>
 </head>
 <body>
 
@@ -1340,6 +1411,7 @@
 
         <div class="card" id="settings-cloud">
             <div class="section-top-back"><button type="button" class="mini-link-btn" onclick="scrollToSettingsSection('settings-shortcuts-top')"><i class="fas fa-arrow-up"></i> 點我回到最上方</button></div>
+            <div id="cloud-ui"></div>
             <div class="card-title">
                 <span>Email 雲端同步</span>
                 <button type="button" class="mini-link-btn" onclick="toggleCloudTroubleshooting()"><i class="fas fa-circle-question"></i> 排錯步驟</button>
@@ -2686,14 +2758,32 @@ function compareLocalAndCloud(cloudRow) {
             };
             renderSyncHints();
 
-            if (sameAsLocal || alreadyApplied) return false;
-            if (localTs && cloudTs && cloudTs < localTs) return false;
+            if (sameAsLocal || alreadyApplied) { if (sameAsLocal) rememberSyncedFingerprint(incomingFingerprint); return false; }
+            const localTxN = Array.isArray(transactions) ? transactions.length : 0;
+            const cloudTxN = Array.isArray(payload.tx) ? payload.tx.length : 0;
+            const markConflict = () => {
+                cloudConflictPending = true;
+                lastCloudSnapshotMeta = { ...(lastCloudSnapshotMeta || {}), hasConflict: true };
+                renderSyncHints();
+                updateCloudAuthStatus({ type: 'warn', badge: '發現差異', desc: '這台和雲端的帳本不一樣，先選要保留哪一份。' });
+                return false;
+            };
+            if (!(localTxN === 0 && cloudTxN > 0)) {
+                const syncedBase = lastAppliedCloudFingerprint || localStorage.getItem('bear_last_synced_fp') || '';
+                if (syncedBase) {
+                    if (incomingFingerprint === syncedBase) return false;          // 雲端沒變，這台有新資料，等自動上傳
+                    if (localFingerprint !== syncedBase) return markConflict();    // 兩邊都改過
+                } else if (localTs && cloudTs && cloudTs < localTs) {
+                    return cloudTxN > localTxN ? markConflict() : false;
+                }
+            }
 
             if (cloudUpdatedAt) localStorage.setItem('bear_local_updated_at', cloudUpdatedAt);
             applyAppState(payload, { fromCloud: true });
             renderAllAfterCloudLoad();
             lastQueuedCloudFingerprint = incomingFingerprint;
             lastAppliedCloudFingerprint = incomingFingerprint;
+            rememberSyncedFingerprint(incomingFingerprint);
             lastAppliedCloudUpdatedAt = cloudUpdatedAt || row.updated_at || '';
             cloudConflictPending = false;
             if (source !== 'init') {
@@ -2817,6 +2907,7 @@ function compareLocalAndCloud(cloudRow) {
             lastCloudWriteAt = Date.now();
             lastCloudReadAt = Date.now();
             lastAppliedCloudFingerprint = fingerprint || '';
+            rememberSyncedFingerprint(fingerprint);
             lastQueuedCloudFingerprint = fingerprint || '';
             lastAppliedCloudUpdatedAt = nowIso;
             lastCloudSnapshotFingerprint = fingerprint || '';
@@ -2873,6 +2964,7 @@ function compareLocalAndCloud(cloudRow) {
             renderAllAfterCloudLoad();
             lastQueuedCloudFingerprint = compare.cloudFingerprint || buildStateFingerprint(data.data_json || {});
             lastAppliedCloudFingerprint = lastQueuedCloudFingerprint;
+            rememberSyncedFingerprint(lastAppliedCloudFingerprint);
             lastAppliedCloudUpdatedAt = compare.cloudUpdatedAt || data.updated_at || '';
             lastCloudSnapshotFingerprint = compare.cloudFingerprint || buildStateFingerprint(data.data_json || {});
             lastCloudSnapshotMeta = { updatedAt: compare.cloudUpdatedAt || data.updated_at || '', email: user.email, isLoggedIn: true, hasConflict: false };
@@ -2890,6 +2982,8 @@ function compareLocalAndCloud(cloudRow) {
         }
 
         let cloudConflictPending = false;
+
+        function rememberSyncedFingerprint(fp) { try { if (fp) localStorage.setItem('bear_last_synced_fp', fp); } catch (e) {} }
 
         function scheduleCloudSave(reason = 'autosave') {
             if (suppressCloudAutoSave) return;
@@ -9159,6 +9253,387 @@ function dxBwSave() {
         renderDxSettingsMenu = function () { _m.apply(this, arguments); renderLearnMenu(); };
     }
     window.addEventListener('pageshow', () => { renderLearnCard(); renderLearnMenu(); });
+})();
+</script>
+<script id="cloud-ui-js">
+// 帳號與雲端備份（新版 UI，12/18）：依狀態只顯示該做的那一步；底層沿用原本的登入／註冊／同步函式
+(function () {
+    const PENDING_KEY = 'bear_cloud_verify_pending';
+    const cu = { tab: 'login', email: '', msg: '', msgType: 'info', busy: false, help: false, resendAt: 0, pick: '' };
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const $ = (id) => document.getElementById(id);
+    let renderTimer = null, tickTimer = null, fetchingConflict = false;
+
+    async function capture(fn) {
+        const msgs = [];
+        const oa = window.alert;
+        window.alert = (m) => msgs.push(String(m));
+        try { await fn(); } catch (e) { msgs.push(String(e && e.message || e)); } finally { window.alert = oa; }
+        return msgs.join('\n');
+    }
+    function setMsg(text, type = 'info') { cu.msg = text || ''; cu.msgType = type; }
+    function fillLegacy(email, pass) {
+        const e = $('cloudEmail'), p = $('cloudPassword');
+        if (e) e.value = email || '';
+        if (p) p.value = pass || '';
+    }
+    function txCount() { return (typeof transactions !== 'undefined' && Array.isArray(transactions)) ? transactions.length : 0; }
+    function fmt(iso) { if (!iso) return ''; const d = new Date(iso); if (isNaN(d)) return ''; const p = n => String(n).padStart(2, '0'); const now = new Date(); const day = d.toDateString() === now.toDateString() ? '今天' : `${d.getMonth() + 1}/${d.getDate()}`; return `${day} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+
+    const WHY = `<div class="cu-why"><span><i class="fas fa-cloud"></i>自動備份<br>不怕不見</span><span><i class="fas fa-mobile-screen"></i>換手機<br>登入就回來</span><span><i class="fas fa-wand-magic-sparkles"></i>可以用<br>AI 小幫手</span></div>`;
+    const msgHtml = () => cu.msg ? `<div class="cu-msg ${cu.msgType}">${esc(cu.msg).replace(/\n/g, '<br>')}</div>` : '';
+    const pwInput = (id, ph, auto) => `<div class="cu-in"><input type="password" id="${id}" placeholder="${ph}" autocomplete="${auto}"><button type="button" class="cu-eye" data-eye="${id}" aria-label="顯示密碼"><i class="fas fa-eye"></i></button></div>`;
+
+    function viewLoggedOut() {
+        const login = cu.tab === 'login';
+        return `<div class="cu-card">
+            <div class="cu-h">登入後，帳本自動備份</div>${WHY}
+            <div class="cu-seg"><button type="button" data-tab="login" class="${login ? 'on' : ''}">我有帳號・登入</button><button type="button" data-tab="signup" class="${login ? '' : 'on'}">第一次・建立帳號</button></div>
+            ${msgHtml()}
+            <label class="cu-l" for="cu-email">Email</label>
+            <div class="cu-in"><input type="email" id="cu-email" placeholder="${login ? '輸入註冊時的 Email' : '輸入收得到信的 Email'}" autocomplete="email" value="${esc(cu.email)}"></div>
+            ${login
+                ? `<label class="cu-l" for="cu-pass">密碼</label>${pwInput('cu-pass', '輸入密碼', 'current-password')}
+                   <button type="button" class="cu-btn" data-act="login" ${cu.busy ? 'disabled' : ''}><i class="fas fa-right-to-bracket"></i>${cu.busy ? '登入中…' : '登入'}</button>
+                   <button type="button" class="cu-link" data-act="forgot">忘記密碼？</button>
+                   <button type="button" class="cu-link muted" data-act="toVerify">註冊了，但還沒收到驗證信？</button>`
+                : `<label class="cu-l" for="cu-pass">設定密碼（至少 6 碼）</label>${pwInput('cu-pass', '至少 6 碼', 'new-password')}
+                   <label class="cu-l" for="cu-pass2">再輸入一次密碼</label>${pwInput('cu-pass2', '再輸入一次', 'new-password')}
+                   <button type="button" class="cu-btn" data-act="signup" ${cu.busy ? 'disabled' : ''}><i class="fas fa-user-plus"></i>${cu.busy ? '建立中…' : '建立帳號'}</button>
+                   <div class="cu-tiny">按下後會寄一封驗證信到這個信箱，按信裡的按鈕就完成了。</div>`}
+        </div>
+        <div class="cu-tiny" style="text-align:center">不登入也能用，資料只存在這台裝置。</div>`;
+    }
+
+    function viewVerify(email) {
+        const left = Math.max(0, 60 - Math.floor((Date.now() - cu.resendAt) / 1000));
+        return `<div class="cu-card">
+            <div class="cu-big">📩</div>
+            <div class="cu-h3">去信箱收驗證信</div>
+            <div class="cu-mail">${esc(email)}</div>
+            ${msgHtml()}
+            <div class="cu-steps">
+                <div><b class="n">1</b><span>找寄件者 <b>Bear.saving</b> 的信<br><small>沒看到就找「垃圾郵件」「促銷內容」</small></span></div>
+                <div><b class="n">2</b><span>按信裡的 <b>Confirm your mail</b></span></div>
+                <div><b class="n">3</b><span>回到這裡按「我驗證好了」</span></div>
+            </div>
+            <button type="button" class="cu-btn" data-act="verified"><i class="fas fa-circle-check"></i>我驗證好了，登入</button>
+            <button type="button" class="cu-btn ghost" data-act="resend" id="cu-resend" ${left > 0 || cu.busy ? 'disabled' : ''}>${left > 0 ? `重新寄送驗證信（${left} 秒）` : '重新寄送驗證信'}</button>
+            <button type="button" class="cu-link" data-act="wrongEmail">Email 打錯了？重新填</button>
+        </div>`;
+    }
+
+    function viewConflict() {
+        const c = window.__cuConflict && window.__cuConflict.compare;
+        if (!c) {
+            return `<div class="cu-warn"><h4>這台和雲端的帳本不一樣</h4><div class="cu-tiny" style="margin-top:0">正在比對兩邊的資料…</div></div>`;
+        }
+        const rec = (c.cloudTxCount || 0) >= (c.localTxCount || 0) ? 'cloud' : 'local';
+        const pick = cu.pick || rec;
+        const opt = (side, icon, title, n, t) => `<button type="button" class="cu-opt ${pick === side ? 'sel' : ''}" data-pick="${side}">${rec === side ? '<span class="tag">建議</span>' : ''}<div class="t">${icon} ${title}</div><div class="d">${n} 筆帳・${esc(fmt(t) || '時間不明')} 更新</div></button>`;
+        return `<div class="cu-warn">
+            <h4>這台和雲端的帳本不一樣</h4>
+            <div class="cu-tiny" style="margin-top:0">選一份留下，另一份會被取代。</div>
+            ${opt('cloud', '☁️', '用雲端的帳本', c.cloudTxCount || 0, c.cloudUpdatedAt)}
+            ${opt('local', '📱', '用這台的帳本', c.localTxCount || 0, c.localUpdatedAt)}
+            <button type="button" class="cu-btn" data-act="resolve" style="margin-top:14px" ${cu.busy ? 'disabled' : ''}>${pick === 'cloud' ? `用雲端的帳本（${c.cloudTxCount || 0} 筆）` : `用這台的帳本（${c.localTxCount || 0} 筆）`}</button>
+            <button type="button" class="cu-link muted" data-act="later">我不確定，先不要動</button>
+        </div>`;
+    }
+
+    function viewAccount(user) {
+        const pending = typeof cloudConflictPending !== 'undefined' && cloudConflictPending;
+        const meta = (typeof lastCloudSnapshotMeta !== 'undefined' && lastCloudSnapshotMeta) || {};
+        let synced = false;
+        try { const fp = getLocalStateFingerprint(); synced = !!meta.updatedAt && (fp === lastCloudSnapshotFingerprint || fp === lastAppliedCloudFingerprint); } catch (e) {}
+        const chip = pending
+            ? '<span class="cu-chip warn"><i class="fas fa-triangle-exclamation"></i>暫停同步，等妳選</span>'
+            : synced
+                ? '<span class="cu-chip ok"><i class="fas fa-circle-check"></i>已備份・自動同步中</span>'
+                : meta.updatedAt
+                    ? '<span class="cu-chip wait"><i class="fas fa-rotate"></i>有新變更，稍後自動備份</span>'
+                    : '<span class="cu-chip wait"><i class="fas fa-cloud"></i>還沒備份過，按「立即同步」</span>';
+        const head = `<div class="cu-acct"><div class="cu-av">${esc((user.email || '?').charAt(0).toUpperCase())}</div><div><div class="cu-e">${esc(user.email)}</div>${chip}</div></div>`;
+        const body = pending
+            ? `<div class="cu-card" style="padding:14px 18px">${head}</div>${msgHtml()}${viewConflict()}`
+            : `<div class="cu-card">${head}
+                <div class="cu-stat"><div><small>最後備份</small><b>${esc(meta.updatedAt ? fmt(meta.updatedAt) : '還沒備份')}</b></div><div><small>這台帳本</small><b>${txCount()} 筆帳</b></div></div>
+                ${msgHtml()}
+                <button type="button" class="cu-btn soft" data-act="sync" ${cu.busy ? 'disabled' : ''}><i class="fas fa-rotate"></i>${cu.busy ? '同步中…' : '立即同步'}</button>
+                <div class="cu-tiny">記帳後會自動備份。換手機時，在新手機登入同一個 Email 就會自動載入。</div>
+              </div>`;
+        return `${body}
+            <div class="cu-menu">
+                <button type="button" data-act="password"><span class="ic"><i class="fas fa-key"></i></span>修改密碼<span class="r"><i class="fas fa-chevron-right"></i></span></button>
+                <button type="button" data-act="help"><span class="ic"><i class="fas fa-circle-question"></i></span>換手機、同步問題<span class="r"><i class="fas fa-chevron-${cu.help ? 'down' : 'right'}"></i></span></button>
+                ${cu.help ? `<div class="cu-help">
+                    <p><b>換手機：</b>在新手機登入同一個 Email，帳本就會自動載入。</p>
+                    <p><b>兩台都在用：</b>記帳後會自動備份，另一台打開時會自動載入最新的。兩邊同時改過，會請妳選要留哪一份。</p>
+                    <p><b>iPhone 主畫面捷徑：</b>捷徑和 Safari 是分開的，兩邊都要登入。</p>
+                    <p><b>還是怪怪的：</b>把畫面截圖寄到 bearsavingtw@gmail.com，Bear 幫妳看。</p>
+                </div>` : ''}
+                <button type="button" data-act="logout"><span class="ic"><i class="fas fa-right-from-bracket"></i></span>登出<span class="r"><i class="fas fa-chevron-right"></i></span></button>
+                <button type="button" data-act="delete" class="danger"><span class="ic"><i class="fas fa-user-xmark"></i></span>刪除帳號<span class="r"><i class="fas fa-chevron-right"></i></span></button>
+            </div>`;
+    }
+
+    async function render(force) {
+        const root = $('cloud-ui');
+        if (!root) return;
+        let main = $('cu-main');
+        if (!main) {
+            const panel = $('cloud-password-panel');
+            if (panel) root.appendChild(panel);
+            main = document.createElement('div');
+            main.id = 'cu-main';
+            root.appendChild(main);
+        }
+        const act = document.activeElement;
+        if (!force && act && main.contains(act) && act.tagName === 'INPUT') return;  // 正在打字就先不要重畫
+        const keep = {};
+        ['cu-email', 'cu-pass', 'cu-pass2'].forEach(id => { const el = $(id); if (el) keep[id] = el.value; });
+        if (keep['cu-email'] != null) cu.email = keep['cu-email'];
+        let user = null;
+        try { user = await getCurrentUser(); } catch (e) {}
+        const pendingEmail = localStorage.getItem(PENDING_KEY) || '';
+        let html, mode;
+        if (user) { mode = 'account'; if (pendingEmail) localStorage.removeItem(PENDING_KEY); html = viewAccount(user); }
+        else if (pendingEmail) { mode = 'verify'; html = viewVerify(pendingEmail); }
+        else { mode = 'out'; html = viewLoggedOut(); }
+        main.innerHTML = html;
+        main.dataset.mode = mode;
+        ['cu-pass', 'cu-pass2'].forEach(id => { const el = $(id); if (el && keep[id]) el.value = keep[id]; });
+        clearInterval(tickTimer);
+        if (mode === 'verify' && Date.now() - cu.resendAt < 60000) tickTimer = setInterval(() => { if (Date.now() - cu.resendAt >= 61000) clearInterval(tickTimer); renderSoon(true); }, 1000);
+        if (mode === 'account' && typeof cloudConflictPending !== 'undefined' && cloudConflictPending && !window.__cuConflict) fetchConflict();
+        if (mode === 'account' && main.dataset.checked !== '1') { main.dataset.checked = '1'; setTimeout(quietCheck, 1500); }
+        if (mode !== 'account') main.dataset.checked = '';
+        if (mode === 'account' && !(typeof cloudConflictPending !== 'undefined' && cloudConflictPending)) { window.__cuConflict = null; cu.pick = ''; }
+    }
+    function renderSoon(force) { clearTimeout(renderTimer); renderTimer = setTimeout(() => render(force), 60); }
+    window.cloudUiRender = renderSoon;
+
+    async function readRemote() {
+        const user = await getCurrentUser();
+        if (!user) return null;
+        const { data, error } = await supabaseClient.from('user_snapshots').select('user_id, updated_at, data_json').eq('user_id', user.id).maybeSingle();
+        if (error) throw error;
+        return data;
+    }
+    async function fetchConflict() {
+        if (fetchingConflict) return;
+        fetchingConflict = true;
+        try {
+            const row = await readRemote();
+            if (row && row.data_json) window.__cuConflict = { compare: compareLocalAndCloud(row), mode: 'load' };
+            else cloudConflictPending = false;
+        } catch (e) { console.error('cloud ui conflict fetch', e); }
+        fetchingConflict = false;
+        renderSoon(true);
+    }
+
+    let quietBusy = false, quietAt = 0;
+    async function quietCheck() {
+        if (quietBusy || Date.now() - quietAt < 4000) return;
+        quietBusy = true; quietAt = Date.now();
+        try {
+            const row = await readRemote();
+            if (row && row.data_json) {
+                const c = compareLocalAndCloud(row);
+                lastCloudSnapshotMeta = { ...(lastCloudSnapshotMeta || {}), updatedAt: c.cloudUpdatedAt || row.updated_at || '', isLoggedIn: true };
+                if (c.localFingerprint === c.cloudFingerprint) { lastCloudSnapshotFingerprint = c.cloudFingerprint; rememberSyncedFingerprint(c.cloudFingerprint); }
+            }
+        } catch (e) {}
+        quietBusy = false;
+        renderSoon();
+    }
+
+    // ---- 動作 ----
+    async function doLogin() {
+        const email = normalizeCloudEmail($('cu-email').value), pass = $('cu-pass').value;
+        cu.email = email;
+        if (!email || !pass) { setMsg('請輸入 Email 和密碼。', 'err'); return render(true); }
+        cu.busy = true; setMsg(''); await render(true);
+        fillLegacy(email, pass);
+        const m = await capture(() => handleCloudSignIn());
+        fillLegacy('', '');
+        cu.busy = false;
+        const user = await getCurrentUser(true);
+        if (user) { localStorage.removeItem(PENDING_KEY); setMsg(''); }
+        else if (/not confirmed/i.test(m)) { localStorage.setItem(PENDING_KEY, email); setMsg('這個 Email 還沒完成驗證，先去信箱按 Confirm your mail。', 'info'); }
+        else if (/Invalid login credentials/i.test(m)) setMsg('Email 或密碼不對。不確定密碼的話，按下面的「忘記密碼？」重設。', 'err');
+        else if (m) setMsg(m, 'err');
+        render(true);
+    }
+    async function doSignup() {
+        const email = normalizeCloudEmail($('cu-email').value), p1 = $('cu-pass').value, p2 = $('cu-pass2').value;
+        cu.email = email;
+        if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setMsg('請輸入正確的 Email。', 'err'); return render(true); }
+        if (p1.length < 6) { setMsg('密碼至少要 6 碼。', 'err'); return render(true); }
+        if (p1 !== p2) { setMsg('兩次輸入的密碼不一樣，再確認一次。', 'err'); return render(true); }
+        cu.busy = true; setMsg(''); await render(true);
+        fillLegacy(email, p1);
+        const m = await capture(() => handleCloudSignUp());
+        fillLegacy('', '');
+        cu.busy = false;
+        if (/註冊成功|驗證信剛寄出/.test(m)) {
+            localStorage.setItem(PENDING_KEY, email); cu.resendAt = Date.now(); setMsg('');
+        } else if (/已經註冊過|之前已經註冊過|已經登入過/.test(m)) {
+            cu.tab = 'login'; setMsg('這個 Email 已經註冊過了，直接輸入密碼登入就好。', 'info');
+        } else if (m) setMsg(m.replace(/^註冊失敗：/, '建立帳號失敗：'), 'err');
+        render(true);
+    }
+    async function doForgot() {
+        const email = normalizeCloudEmail(($('cu-email') || {}).value || '');
+        cu.email = email;
+        if (!email) { setMsg('先在上面輸入註冊時的 Email，再按「忘記密碼？」。', 'err'); return render(true); }
+        fillLegacy(email, '');
+        const m = await capture(() => handleForgotPassword());
+        fillLegacy('', '');
+        if (/已寄出/.test(m)) setMsg(`重設密碼信已寄到 ${email}，打開信裡的連結就能設定新密碼。`, 'ok');
+        else if (m) setMsg(m, 'err');
+        render(true);
+    }
+    async function doResend() {
+        const email = localStorage.getItem(PENDING_KEY) || '';
+        if (!email) return;
+        cu.busy = true; await render(true);
+        window.lastSignupEmail = email; fillLegacy(email, '');
+        await capture(() => handleResendVerifyEmail());
+        fillLegacy('', '');
+        cu.busy = false; cu.resendAt = Date.now();
+        const t = ($('resendVerifyMsg') || {}).textContent || '';
+        setMsg(/失敗/.test(t) ? t : '驗證信已重新寄出，可能要 30～60 秒才會到。', /失敗/.test(t) ? 'err' : 'ok');
+        render(true);
+    }
+    async function doSync() {
+        cu.busy = true; setMsg(''); await render(true);
+        try {
+            const row = await readRemote();
+            if (!row || !row.data_json) { await saveToCloud('smart-sync', { force: true }); setMsg('已把這台的帳本備份到雲端。', 'ok'); return; }
+            const c = compareLocalAndCloud(row);
+            const base = lastAppliedCloudFingerprint || localStorage.getItem('bear_last_synced_fp') || '';
+            if (c.localFingerprint === c.cloudFingerprint) {
+                rememberSyncedFingerprint(c.cloudFingerprint);
+                lastCloudSnapshotFingerprint = c.cloudFingerprint;
+                lastCloudSnapshotMeta = { ...(lastCloudSnapshotMeta || {}), updatedAt: c.cloudUpdatedAt || row.updated_at || '', isLoggedIn: true, hasConflict: false };
+                setMsg('已經是最新的，這台和雲端一樣。', 'ok'); return;
+            }
+            if ((c.localTxCount || 0) === 0 && (c.cloudTxCount || 0) > 0) { await loadFromCloud({ force: true }); setMsg('已載入雲端的帳本。', 'ok'); return; }
+            if (base && c.cloudFingerprint === base) { await saveToCloud('smart-sync', { force: true }); setMsg('已把這台的新資料備份到雲端。', 'ok'); return; }
+            if (base && c.localFingerprint === base) { await loadFromCloud({ force: true }); setMsg('已載入雲端的新資料。', 'ok'); return; }
+            cloudConflictPending = true;
+            window.__cuConflict = { compare: c, mode: 'load' };
+        } catch (e) {
+            console.error('smart sync', e);
+            setMsg('同步失敗，請確認網路後再試一次。', 'err');
+        } finally {
+            cu.busy = false; render(true);
+        }
+    }
+    async function doResolve() {
+        const st = window.__cuConflict;
+        if (!st) return;
+        const c = st.compare;
+        const rec = (c.cloudTxCount || 0) >= (c.localTxCount || 0) ? 'cloud' : 'local';
+        const pick = cu.pick || rec;
+        cu.busy = true; await render(true);
+        syncConflictState = { compare: c, mode: st.mode || 'load' };
+        const ok = await resolveSyncConflict(pick === 'cloud' ? 'keep-cloud' : 'keep-local');
+        closeSyncConflictModal();
+        cu.busy = false;
+        if (ok === true) { window.__cuConflict = null; cu.pick = ''; setMsg(pick === 'cloud' ? '已載入雲端的帳本，之後會自動同步。' : '已用這台的帳本更新雲端，之後會自動同步。', 'ok'); }
+        render(true);
+    }
+    async function doLogout() {
+        await capture(() => signOutCloud());
+        setMsg(''); cu.tab = 'login';
+        showAppToast('已登出，帳本還留在這台裝置。', 'ok');
+        render(true);
+    }
+
+    document.addEventListener('click', (ev) => {
+        const root = $('cloud-ui');
+        if (!root || !root.contains(ev.target)) return;
+        const eye = ev.target.closest('[data-eye]');
+        if (eye) { const inp = $(eye.dataset.eye); if (inp) { inp.type = inp.type === 'password' ? 'text' : 'password'; eye.innerHTML = `<i class="fas fa-eye${inp.type === 'password' ? '' : '-slash'}"></i>`; } return; }
+        const tab = ev.target.closest('[data-tab]');
+        if (tab) { cu.email = ($('cu-email') || {}).value || cu.email; cu.tab = tab.dataset.tab; setMsg(''); return render(true); }
+        const pk = ev.target.closest('[data-pick]');
+        if (pk) { cu.pick = pk.dataset.pick; return render(true); }
+        const a = ev.target.closest('[data-act]');
+        if (!a || a.disabled) return;
+        const act = a.dataset.act;
+        if (act === 'login') doLogin();
+        else if (act === 'signup') doSignup();
+        else if (act === 'forgot') doForgot();
+        else if (act === 'toVerify') {
+            const email = normalizeCloudEmail(($('cu-email') || {}).value || '');
+            if (!email) { setMsg('先在上面輸入註冊時的 Email。', 'err'); return render(true); }
+            localStorage.setItem(PENDING_KEY, email); setMsg(''); render(true);
+        }
+        else if (act === 'verified') { cu.email = localStorage.getItem(PENDING_KEY) || ''; localStorage.removeItem(PENDING_KEY); cu.tab = 'login'; setMsg('驗證好了就輸入剛剛設定的密碼登入。', 'info'); render(true); }
+        else if (act === 'resend') doResend();
+        else if (act === 'wrongEmail') { localStorage.removeItem(PENDING_KEY); cu.email = ''; cu.tab = 'signup'; setMsg(''); render(true); }
+        else if (act === 'sync') doSync();
+        else if (act === 'resolve') doResolve();
+        else if (act === 'later') { closeSyncConflictModal(); setMsg('先不動，兩邊的帳本都還在。要繼續同步時再回來選。', 'info'); render(true); }
+        else if (act === 'password') { toggleCloudPasswordPanel(true); const p = $('cloud-password-panel'); if (p) p.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        else if (act === 'help') { cu.help = !cu.help; render(true); }
+        else if (act === 'logout') doLogout();
+        else if (act === 'delete') deleteCloudAccount().then(() => render(true));
+    });
+    document.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Enter') return;
+        const root = $('cloud-ui');
+        if (!root || !root.contains(ev.target) || ev.target.tagName !== 'INPUT') return;
+        ev.preventDefault();
+        const mode = ($('cu-main') || {}).dataset ? $('cu-main').dataset.mode : '';
+        if (mode === 'out') { ev.target.blur(); cu.tab === 'login' ? doLogin() : doSignup(); }
+    });
+
+    // 原本的狀態更新時，順便重畫新版畫面
+    const _upd = updateCloudAuthStatus;
+    updateCloudAuthStatus = function () { const r = _upd.apply(this, arguments); renderSoon(); return r; };
+    const _open = openSyncConflictModal;
+    openSyncConflictModal = function (compare, mode) { window.__cuConflict = { compare, mode }; cu.pick = ''; const r = _open.apply(this, arguments); renderSoon(); return r; };
+    const _hints = renderSyncHints;
+    renderSyncHints = function () { const r = _hints.apply(this, arguments); renderSoon(); return r; };
+    const _sync = syncCloudPasswordPanelState;
+    syncCloudPasswordPanelState = function () { const r = _sync.apply(this, arguments); renderSoon(); return r; };
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => renderSoon(true));
+    else renderSoon(true);
+})();
+
+</script>
+<script id="ios-nav-fix-js">
+(function () {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    var full = window.innerHeight;
+    var isField = function (el) {
+        if (!el) return false;
+        if (el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return true;
+        return el.tagName === 'INPUT' && !/^(button|submit|reset|checkbox|radio|range|color|file|hidden)$/i.test(el.type || '');
+    };
+    var nudge = function () {
+        var x = window.scrollX, y = window.scrollY;
+        window.scrollTo(x, y + 1);
+        window.scrollTo(x, y);
+    };
+    var wasOpen = false;
+    var check = function () {
+        if (vv.height > full) full = vv.height;
+        var open = isField(document.activeElement) && (full - vv.height > 150);   // 真的有鍵盤才藏
+        document.body.classList.toggle('kb-open', open);
+        if (wasOpen && !open) setTimeout(nudge, 60);                              // 鍵盤收起：讓固定元素歸位
+        wasOpen = open;
+    };
+    vv.addEventListener('resize', check);
+    document.addEventListener('focusin', function () { setTimeout(check, 350); });
+    document.addEventListener('focusout', function () { setTimeout(function () { check(); if (!isField(document.activeElement)) nudge(); }, 120); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { full = window.innerHeight; check(); }, 500); });
 })();
 </script>
 
