@@ -3,8 +3,8 @@
   "note": "iPhone App 遠端設定。proGate 改 true 後，免費版碰到 Pro 功能會跳出訂閱頁（公告滿一個月再開）。announce 是首頁公告：改 id 會讓關掉過的人重新看到；until 之後自動不顯示。",
   "announce": {
     "id": "pro-2027-01",
-    "title": "Bear Pro 訂閱制 1 月下旬推出",
-    "body": "現在是免費試用期，所有功能都能用\n歡迎告訴我們哪裡好用、哪裡想改 🐻",
+    "title": "目前所有功能免費開放",
+    "body": "1 月下旬起，Pro 功能需要訂閱\n有想法歡迎到 LINE 告訴我們 🐻",
     "button": "到 LINE 給意見",
     "url": "https://lin.ee/7rgJ5bR",
     "until": "2027-02-01"
