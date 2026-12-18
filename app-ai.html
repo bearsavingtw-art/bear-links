@@ -1817,7 +1817,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.06-1';
+        const APP_VERSION = 'v2026.12.18-1';
 
         function isStandaloneDisplayMode() {
             try {
@@ -2436,7 +2436,9 @@ function compareLocalAndCloud(cloudRow) {
             if (localTs && cloudTs) newerSide = localTs >= cloudTs ? 'local' : 'cloud';
             else if (localTs) newerSide = 'local';
             else if (cloudTs) newerSide = 'cloud';
-            return { hasConflict, localUpdatedAt, cloudUpdatedAt, localFingerprint, cloudFingerprint, hasLocalData, hasCloudData, cloudMeta, localTs, cloudTs, newerSide };
+            const localTxCount = Array.isArray(transactions) ? transactions.length : 0;
+            const cloudTxCount = Array.isArray(payload.tx) ? payload.tx.length : 0;
+            return { hasConflict, localUpdatedAt, cloudUpdatedAt, localFingerprint, cloudFingerprint, hasLocalData, hasCloudData, cloudMeta, localTs, cloudTs, newerSide, localTxCount, cloudTxCount };
         }
 
         function closeSyncConflictModal() {
@@ -2458,15 +2460,15 @@ function compareLocalAndCloud(cloudRow) {
                     <div class="sync-conflict-box">
                         <div class="sync-conflict-kicker">本機上一版時間</div>
                         <div class="sync-conflict-time">${formatDateTimeDisplay(compare.localUpdatedAt)}</div>
-                        <div class="sync-conflict-sub">這台裝置目前保留的版本</div>
+                        <div class="sync-conflict-sub"><strong>${compare.localTxCount || 0} 筆帳</strong>・這台裝置目前的版本</div>
                     </div>
                     <div class="sync-conflict-box">
                         <div class="sync-conflict-kicker">雲端上一版時間</div>
                         <div class="sync-conflict-time">${formatDateTimeDisplay(compare.cloudUpdatedAt)}</div>
-                        <div class="sync-conflict-sub">帳號裡已存在的版本</div>
+                        <div class="sync-conflict-sub"><strong>${compare.cloudTxCount || 0} 筆帳</strong>・雲端帳號裡的版本</div>
                     </div>
                 </div>
-                <div class="sync-mini-status">為了避免直接蓋掉上一版，系統已先暫停自動覆蓋。</div>
+                <div class="sync-mini-status">${conflictRecommend(compare, mode) === 'cloud' ? '建議：<strong>載入雲端</strong>（雲端的帳比較多）。選錯的那一份會被蓋掉。' : '建議：<strong>保留這台裝置</strong>（這台的帳比較多）。選錯的那一份會被蓋掉。'}</div>
             `;
         }
 
@@ -2478,8 +2480,13 @@ function compareLocalAndCloud(cloudRow) {
             const cloudBtn = document.getElementById('sync-keep-cloud-btn');
             if (!modal || !body || !localBtn || !cloudBtn) return;
             body.innerHTML = buildConflictSummary(compare, mode);
-            localBtn.innerHTML = `<i class="fas fa-cloud-arrow-up"></i> ${mode === 'save' ? '用這版設定覆蓋雲端' : '用這版設定覆蓋雲端'}`;
-            cloudBtn.innerHTML = `<i class="fas fa-cloud-arrow-down"></i> ${mode === 'save' ? '用雲端檔案載入這台裝置' : '用雲端檔案載入這台裝置'}`;
+            localBtn.innerHTML = `<i class="fas fa-cloud-arrow-up"></i> 用這台的 ${compare.localTxCount || 0} 筆蓋掉雲端`;
+            cloudBtn.innerHTML = `<i class="fas fa-cloud-arrow-down"></i> 載入雲端的 ${compare.cloudTxCount || 0} 筆帳`;
+            const recCloud = conflictRecommend(compare, mode) === 'cloud';
+            const recBtn = recCloud ? cloudBtn : localBtn, otherBtn = recCloud ? localBtn : cloudBtn;
+            recBtn.className = 'btn'; otherBtn.className = 'btn btn-outline';
+            if (recBtn.parentNode && recBtn.parentNode.firstElementChild !== recBtn) recBtn.parentNode.insertBefore(recBtn, recBtn.parentNode.firstElementChild);
+            cloudConflictPending = true;
             modal.classList.add('show');
         }
 
@@ -2489,6 +2496,15 @@ function compareLocalAndCloud(cloudRow) {
             if (!state) return false;
             syncConflictState = null;
             if (action === 'keep-local') {
+                const cmp = state.compare || {};
+                if ((cmp.cloudTxCount || 0) > (cmp.localTxCount || 0)) {
+                    const msg = `雲端有 ${cmp.cloudTxCount} 筆帳，這台裝置只有 ${cmp.localTxCount || 0} 筆。\n\n確定要用這台覆蓋雲端嗎？雲端多出來的帳會不見，無法復原。\n\n想把雲端的帳拿回這台，請按「取消」，再選「載入雲端」。`;
+                    if (!confirm(msg)) {
+                        updateCloudAuthStatus({ type: 'warn', badge: '待妳決定', desc: '已取消覆蓋，雲端資料沒有變。' });
+                        openSyncConflictModal(cmp, state.mode);
+                        return false;
+                    }
+                }
                 const ok = await saveToCloud('resolve-conflict-keep-local', { force: true });
                 if (ok) updateCloudAuthStatus({ type: 'ok', badge: '已保留本機', desc: '已用這台裝置的版本覆蓋雲端。' });
                 return ok;
@@ -2679,6 +2695,7 @@ function compareLocalAndCloud(cloudRow) {
             lastQueuedCloudFingerprint = incomingFingerprint;
             lastAppliedCloudFingerprint = incomingFingerprint;
             lastAppliedCloudUpdatedAt = cloudUpdatedAt || row.updated_at || '';
+            cloudConflictPending = false;
             if (source !== 'init') {
                 updateCloudAuthStatus({ type: 'ok', badge: '已更新', desc: `偵測到其他裝置的新版本，已自動同步到這台裝置。上一版時間：${formatDateTimeDisplay(lastAppliedCloudUpdatedAt)}。` });
                 showAppToast('已自動同步其他裝置的最新版本', 'ok');
@@ -2710,7 +2727,7 @@ function compareLocalAndCloud(cloudRow) {
         async function startCloudRealtimeSync(user) {
             if (!user) return;
             stopCloudRealtimeSync();
-            lastCloudSnapshotMeta = { ...(lastCloudSnapshotMeta || {}), email: user.email, isLoggedIn: true, hasConflict: false };
+            lastCloudSnapshotMeta = { ...(lastCloudSnapshotMeta || {}), email: user.email, isLoggedIn: true, hasConflict: cloudConflictPending };
             const channelName = `bear-sync-${user.id}`;
             cloudRealtimeChannel = supabaseClient
                 .channel(channelName)
@@ -2770,6 +2787,7 @@ function compareLocalAndCloud(cloudRow) {
                             badge: '發現差異',
                             desc: `這台裝置是 ${formatDateTimeDisplay(compare.localUpdatedAt)}，雲端是 ${formatDateTimeDisplay(compare.cloudUpdatedAt)}。先確認要保留哪一份，再決定是否同步。`
                         });
+                        cloudConflictPending = true;
                         openSyncConflictModal(compare, 'save');
                         return 'conflict';
                     }
@@ -2803,6 +2821,7 @@ function compareLocalAndCloud(cloudRow) {
             lastAppliedCloudUpdatedAt = nowIso;
             lastCloudSnapshotFingerprint = fingerprint || '';
             lastCloudSnapshotMeta = { updatedAt: nowIso, email: user.email, isLoggedIn: true, hasConflict: false };
+            cloudConflictPending = false;
             updateCloudAuthStatus({ type: 'ok', badge: '已同步', desc: `已登入 ${user.email}，目前最新版本已同步到雲端。` });
             renderSyncHints();
             return true;
@@ -2837,7 +2856,9 @@ function compareLocalAndCloud(cloudRow) {
                 isLoggedIn: true,
                 hasConflict: compare.hasConflict
             };
-            if (compare.hasConflict && !force) {
+            const autoCloud = compare.hasConflict && !force && (compare.localTxCount || 0) === 0 && (compare.cloudTxCount || 0) > 0;
+            if (compare.hasConflict && !force && !autoCloud) {
+                cloudConflictPending = true;
                 updateCloudAuthStatus({
                     type: 'warn',
                     badge: '發現差異',
@@ -2855,13 +2876,24 @@ function compareLocalAndCloud(cloudRow) {
             lastAppliedCloudUpdatedAt = compare.cloudUpdatedAt || data.updated_at || '';
             lastCloudSnapshotFingerprint = compare.cloudFingerprint || buildStateFingerprint(data.data_json || {});
             lastCloudSnapshotMeta = { updatedAt: compare.cloudUpdatedAt || data.updated_at || '', email: user.email, isLoggedIn: true, hasConflict: false };
+            cloudConflictPending = false;
             updateCloudAuthStatus({ type: 'ok', badge: '已載入', desc: `已登入 ${user.email}，雲端資料已載入到這台裝置。` });
             renderSyncHints();
             return true;
         }
 
+        function conflictRecommend(compare, mode) {
+            const l = compare.localTxCount || 0, c = compare.cloudTxCount || 0;
+            if (c > l) return 'cloud';
+            if (l > c) return 'local';
+            return mode === 'load' ? 'cloud' : 'local';
+        }
+
+        let cloudConflictPending = false;
+
         function scheduleCloudSave(reason = 'autosave') {
             if (suppressCloudAutoSave) return;
+            if (cloudConflictPending) return;  // 本機和雲端不同、還沒選要保留哪一份：先不要自動蓋雲端
             const nextFingerprint = getLocalStateFingerprint();
             if (nextFingerprint && (nextFingerprint === lastQueuedCloudFingerprint || nextFingerprint === lastAppliedCloudFingerprint)) return;
             lastQueuedCloudFingerprint = nextFingerprint;
@@ -3342,7 +3374,7 @@ function compareLocalAndCloud(cloudRow) {
 
             setCloudSignupBtnState({ disabled: true, seconds: 60 });
 
-            const { error } = await supabaseClient.auth.signUp({
+            const { data: signUpData, error } = await supabaseClient.auth.signUp({
                 email,
                 password,
                 options: {
@@ -3356,6 +3388,13 @@ function compareLocalAndCloud(cloudRow) {
                 return;
             }
 
+            if (signUpData && signUpData.user && Array.isArray(signUpData.user.identities) && signUpData.user.identities.length === 0) {
+                setCloudSignupBtnState({ disabled: false });
+                markKnownCloudSignup(email, 'signed-in');
+                showKnownCloudSignupHint(email);
+                alert('這個 Email 已經註冊過了，不用再註冊。\n\n請直接輸入原本的密碼，按「登入並載入雲端資料」。\n忘記密碼的話，按「忘記密碼？」會寄重設信到信箱。');
+                return;
+            }
             window.lastSignupEmail = email;
             markKnownCloudSignup(email, 'signup-sent');
 
@@ -3414,7 +3453,7 @@ function compareLocalAndCloud(cloudRow) {
                 alert('請先登入 Email 帳號');
                 return;
             }
-            const ok = await saveToCloud('manual-button');
+            const ok = await saveToCloud('manual-button', { skipConflictCheck: false });
             if (ok === true) showAppToast('已把目前資料同步到雲端。', 'ok');
         }
 
