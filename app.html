@@ -1889,7 +1889,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.19-1';
+        const APP_VERSION = 'v2026.12.19-2';
 
         function isStandaloneDisplayMode() {
             try {
@@ -2274,7 +2274,8 @@
             transactions.forEach(t => {
                 const tDate = new Date(t.date);
                 tDate.setHours(0,0,0,0);
-                if (t.type === 'expense' && t.mainCategory === mainCat && t.category === oldName && tDate >= cycle.start && tDate <= cycle.end) {
+                const reserve = mainCat === '預存支出' && t.mainCategory === mainCat && !(t.sharedMeta && t.sharedMeta.enabled);
+                if (t.category === oldName && (reserve || (t.type === 'expense' && t.mainCategory === mainCat && tDate >= cycle.start && tDate <= cycle.end))) {
                     t.category = newName;
                     changed++;
                 }
@@ -2285,6 +2286,8 @@
         // ===== Supabase 雲端同步 =====
         const SUPABASE_URL = 'https://hpgzgbxvszcoftfwrccw.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_u4tYPXHYZmcmHmG51iIJUA__WZW5sky';
+        // 信裡的連結帶回來的資訊，要在登入元件清掉網址之前先記下來
+        const BOOT_LINK = new URLSearchParams(location.hash.replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''));
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         const CLOUD_SAVE_DEBOUNCE_MS = 4000;
         const CLOUD_BACKGROUND_POLL_MS = 180000;
@@ -3092,6 +3095,64 @@ function compareLocalAndCloud(cloudRow) {
             syncCloudPasswordPanelState({ loggedIn: !!cachedAuthUser });
         }
 
+        // 改密碼的連結失效：用中文說清楚，旁邊就能重寄一封
+        function showExpiredLinkHelp() {
+            cloudPasswordRecoveryMode = false;
+            cloudPasswordPanelManuallyOpened = false;
+            clearCloudPasswordInputs();
+            syncCloudPasswordPanelState({ loggedIn: !!cachedAuthUser });
+            if (location.hash) history.replaceState(null, '', location.pathname);
+            if (document.getElementById('link-expired-modal')) return;
+            const box = document.createElement('div');
+            box.id = 'link-expired-modal'; box.className = 'modal-overlay show'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'lx-title');
+            box.innerHTML = `<div class="modal-content" style="max-width:400px; text-align:left;">
+                <h3 id="lx-title" style="margin:0 0 8px; color:var(--text-primary);">這個連結已經失效了</h3>
+                <p style="margin:0 0 14px; font-size:.95rem; line-height:1.7; color:var(--text-secondary);">信裡的連結只能用一次，放太久也會失效。<br>重新寄一封，打開最新的就可以。</p>
+                <div id="lx-form"><label for="lx-email" style="display:block; margin-bottom:6px; font-weight:700;">註冊時的 Email</label>
+                <input type="email" id="lx-email" autocomplete="email" inputmode="email" placeholder="name@example.com" style="font-size:16px; width:100%; box-sizing:border-box;">
+                <div id="lx-msg" role="alert" style="min-height:22px; margin:6px 0 8px; font-size:.9rem; color:var(--danger);"></div>
+                <button type="button" class="btn" id="lx-send">重新寄一封改密碼的信</button></div>
+                <button type="button" id="lx-verify" style="display:block; width:100%; min-height:44px; margin-top:8px; border:0; background:none; font-size:.92rem; color:var(--text-secondary); text-decoration:underline; cursor:pointer;">剛註冊，要的是驗證信</button>
+                <button type="button" id="lx-close" style="display:block; width:100%; min-height:44px; border:0; background:none; font-size:.92rem; color:var(--text-secondary); cursor:pointer;">關閉</button>
+            </div>`;
+            document.body.appendChild(box);
+            const $ = id => document.getElementById(id), close = () => box.remove();
+            $('lx-email').value = normalizeCloudEmail(cachedAuthUser?.email || '');
+            $('lx-close').onclick = close;
+            $('lx-verify').onclick = () => { close(); if (typeof dxOpenSettingsSection === 'function') dxOpenSettingsSection('settings-cloud'); else switchPage('settings'); };
+            $('lx-send').onclick = async () => {
+                const email = normalizeCloudEmail($('lx-email').value), btn = $('lx-send'), msg = $('lx-msg');
+                msg.textContent = '';
+                if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = '請輸入註冊時的 Email'; $('lx-email').focus(); return; }
+                btn.disabled = true; btn.textContent = '寄送中…';
+                let error;
+                try { ({ error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: 'https://bearsavingtw-art.github.io/bear-links/app.html' })); } catch (e) { error = e; }
+                btn.disabled = false; btn.textContent = '重新寄一封改密碼的信';
+                if (error) { msg.textContent = cloudErrorText(error); return; }
+                $('lx-title').textContent = '信寄出了';
+                $('lx-title').nextElementSibling.textContent = `到 ${email} 收信，打開最新的那封，點裡面的連結設定新密碼。沒看到就找「垃圾郵件」。`;
+                $('lx-form').remove(); $('lx-verify').remove(); $('lx-close').textContent = '知道了';
+            };
+        }
+
+        // 從信裡的連結進來：直接打開到輸入新密碼的地方
+        function openPasswordResetForm() {
+            dxOpenSettingsSection('settings-cloud');
+            syncCloudPasswordPanelState({ loggedIn: true });
+            setTimeout(() => document.getElementById('cloud-password-panel')?.scrollIntoView({ block: 'center' }), 200);
+        }
+
+        function cloudErrorText(error) {
+            const m = String(error && error.message || error || '');
+            const wait = m.match(/after (\d+) seconds?/i);
+            if (wait) return `剛剛寄過了，${wait[1]} 秒後再按一次`;
+            if (/rate limit/i.test(m)) return '寄得太頻繁，等一小時再試';
+            if (/different from the old/i.test(m)) return '新密碼不能和舊密碼一樣';
+            if (/weak|at least|pwned/i.test(m)) return '這個密碼太簡單，換一個長一點的';
+            if (/fetch|network|timeout|逾時/i.test(m)) return '網路連不上，確認網路後再按一次';
+            return m;
+        }
+
         async function handleForgotPassword() {
             const email = normalizeCloudEmail(document.getElementById('cloudEmail')?.value || '');
             if (!email) {
@@ -3135,8 +3196,10 @@ function compareLocalAndCloud(cloudRow) {
             try {
                 ({ data, error } = await Promise.race([
                     supabaseClient.auth.updateUser({ password: newPassword }),
-                    new Promise((_, reject) => setTimeout(() => reject(new Error('更新逾時，請重新打開重設密碼連結再試一次。')), 15000))
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 15000))
                 ]));
+            } catch (e) {
+                error = e;
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -3144,7 +3207,8 @@ function compareLocalAndCloud(cloudRow) {
                 }
             }
             if (error) {
-                alert('更新密碼失敗：' + error.message);
+                if (/session.*missing|session.*not.*found|jwt|expired|invalid.*token/i.test(error.message || '')) { showExpiredLinkHelp(); return; }
+                alert('更新密碼失敗：' + cloudErrorText(error));
                 return;
             }
             cachedAuthUser = data?.user || cachedAuthUser;
@@ -3636,7 +3700,9 @@ function compareLocalAndCloud(cloudRow) {
             const emailInput = document.getElementById('cloudEmail');
             const hashText = location.hash || '';
             const searchText = location.search || '';
-            if (/type=recovery/i.test(hashText) || /type=recovery/i.test(searchText)) {
+            const linkExpired = BOOT_LINK.has('error_code') || BOOT_LINK.get('error') === 'access_denied';
+            const cameToReset = BOOT_LINK.get('type') === 'recovery';
+            if (!linkExpired && (cameToReset || /type=recovery/i.test(hashText) || /type=recovery/i.test(searchText))) {
                 cloudPasswordRecoveryMode = true;
                 cloudPasswordPanelManuallyOpened = true;
             }
@@ -3663,6 +3729,7 @@ function compareLocalAndCloud(cloudRow) {
                 });
             }
             if (hasAnyUserData() && !getLocalUpdatedAt()) setLocalUpdatedAt('init-existing-local-data');
+            if (linkExpired) showExpiredLinkHelp();
             await refreshCloudAuthStatus();
             renderSyncHints();
             if (emailInput && emailInput.value.trim()) {
@@ -3674,10 +3741,10 @@ function compareLocalAndCloud(cloudRow) {
             }
             const { data } = await supabaseClient.auth.getSession();
             cachedAuthUser = data?.session?.user || null;
+            if (!cachedAuthUser && cameToReset && !linkExpired) showExpiredLinkHelp();
             if (cachedAuthUser && cloudPasswordRecoveryMode) {
                 document.getElementById('cloudEmail').value = normalizeCloudEmail(cachedAuthUser.email || '');
-                switchPage('settings');
-                syncCloudPasswordPanelState({ loggedIn: true });
+                openPasswordResetForm();
             }
             if (data && data.session) {
                 try {
@@ -3698,7 +3765,7 @@ function compareLocalAndCloud(cloudRow) {
                         if (event === 'PASSWORD_RECOVERY') {
                             cloudPasswordRecoveryMode = true;
                             cloudPasswordPanelManuallyOpened = true;
-                            switchPage('settings');
+                            openPasswordResetForm();
                             showAppToast('請先設定新密碼', 'warn', 2800);
                         }
                         if (session && session.user) {
@@ -4134,6 +4201,7 @@ function compareLocalAndCloud(cloudRow) {
 
             entries.forEach(entry => {
                 rememberIncomeCat(entry);
+                if (entry.type === 'save') registerReserveBag(entry.category);
                 if (entry.type === 'expense' && userEnvelopes[entry.mainCategory] && entry.category !== '未分類') {
                     if (!userEnvelopes[entry.mainCategory].includes(entry.category)) {
                         userEnvelopes[entry.mainCategory].push(entry.category);
@@ -5634,6 +5702,7 @@ function getSharedBudgetSummary(cycleTx) {
                         transactions[index] = { id: editingId, ...payload };
                     }
                     rememberIncomeCat(payload);
+                    if (payload.type === 'save') registerReserveBag(payload.category);
                     sortTransactions();
                     localStorage.setItem('bear_transactions', JSON.stringify(transactions));
                     writeAutoBackup('transaction-edit');
@@ -5685,6 +5754,7 @@ function getSharedBudgetSummary(cycleTx) {
 
                 entries.forEach(entry => {
                     rememberIncomeCat(entry);
+                if (entry.type === 'save') registerReserveBag(entry.category);
                 if (entry.type === 'expense' && userEnvelopes[entry.mainCategory] && entry.category !== '未分類') {
                         if (!userEnvelopes[entry.mainCategory].includes(entry.category)) {
                             userEnvelopes[entry.mainCategory].push(entry.category);
@@ -5943,6 +6013,7 @@ function getSharedBudgetSummary(cycleTx) {
             delete state.yearlyGoals[env];
             delete state.initSaved[env];
             delete state.monthlySavedPlans[env];
+            if (mainCat === '預存支出') { sysSettings.dxGoneFunds = [...new Set([...(sysSettings.dxGoneFunds || []), env])]; localStorage.setItem('bear_sys_settings', JSON.stringify(sysSettings)); }
             syncSelectedCycleBudgetConfig('delete-envelope');
             renderBudgetSettings();
             renderDashboard();
@@ -6405,7 +6476,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
 
         function renderSinkingFundsTracker() {
             const container = document.getElementById('sinking-container'); container.innerHTML = '';
-            const sinkingCats = userEnvelopes['預存支出'];
+            const sinkingCats = (userEnvelopes['預存支出'] || []).concat(getUnlistedReserveNames());
             const bagCount = sinkingCats ? sinkingCats.length : 0;
             let hasData = false;
 
@@ -6752,6 +6823,26 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
         }
 
 
+        // 存進預備金時自己取的名字，要登記成預備金分類，餘額和進度才算得到
+        function registerReserveBag(name) {
+            if (!name || name === '未分類') return;
+            const key = getCycleConfigKey(new Date());
+            [userEnvelopes, (budgetCycleConfigs[key] || {}).envelopes].forEach(env => {
+                if (!env || Object.values(env).flat().includes(name)) return;
+                (env['預存支出'] = env['預存支出'] || []).push(name);
+            });
+            if (Array.isArray(sysSettings.dxGoneFunds)) sysSettings.dxGoneFunds = sysSettings.dxGoneFunds.filter(n => n !== name);
+            localStorage.setItem('bear_custom_envelopes', JSON.stringify(userEnvelopes));
+            localStorage.setItem('bear_sys_settings', JSON.stringify(sysSettings));
+            persistBudgetCycleConfigs();
+        }
+
+        // 以前用自訂名稱存過、還沒登記的預備金（刪掉的不算）
+        function getUnlistedReserveNames() {
+            const known = Object.values(userEnvelopes || {}).flat(), gone = sysSettings.dxGoneFunds || [];
+            return [...new Set(transactions.filter(t => t.type === 'save' && !(t.sharedMeta && t.sharedMeta.enabled)).map(t => t.category))].filter(n => n && n !== '未分類' && !known.includes(n) && !gone.includes(n));
+        }
+
         function getCurrentCycleLockedSaveRows() {
             const currentCycle = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart);
             const cycleMonthKey = `${currentCycle.start.getFullYear()}-${String(currentCycle.start.getMonth() + 1).padStart(2, '0')}`;
@@ -6766,6 +6857,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
             const moveContext = getBalanceMoveContext();
             const monthIndex = moveContext.cycleMonthIndex;
             const sinkingTargets = ((budgetState.envelopes && budgetState.envelopes['預存支出']) || []).filter(Boolean);
+            cycleTx.forEach(t => { if (t.type === 'save' && t.category && !(t.sharedMeta && t.sharedMeta.enabled) && !sinkingTargets.includes(t.category)) sinkingTargets.push(t.category); });
             const planMap = {};
             const otherManualMap = {};
             const dashboardManualMap = {};
@@ -8320,7 +8412,11 @@ function deleteDebt() { if(editingDebtId !== null && confirm('確定要刪除這
         
 function exportToExcel() {
             const allTx = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
-            const monthKeys = [...new Set(allTx.map(t => t.date.slice(0, 7)))].sort((a, b) => b.localeCompare(a));
+            // 照設定的發薪日分期：每期的第一天當代號
+            const payDay = Number(sysSettings.cycleStart) || 1, dayText = d => `${d.getMonth() + 1}/${d.getDate()}`;
+            const periodOf = t => getCycleBoundary(new Date(t.date + 'T00:00:00'), payDay);
+            const periodKey = t => dxIso(periodOf(t).start);
+            const monthKeys = [...new Set(allTx.map(periodKey))].sort((a, b) => b.localeCompare(a));
 
             let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">';
             html += '<head><meta charset="utf-8"><style>';
@@ -8349,13 +8445,13 @@ function exportToExcel() {
             html += `<tr><td colspan="6" class="copyright-row">⚠️ 財務駕駛艙 ( app.html all copyright 所有 bear.saving )<br>嚴禁任何形式之轉售、公開散佈、複製、修改後再授權或用於商業用途，違者必究。</td></tr>`;
             html += `<tr><td colspan="6" style="height: 20px;"></td></tr>`;
             html += `<tr class="header-row"><td colspan="6">📚 匯出內容說明</td></tr>`;
-            html += `<tr><td colspan="6">這份 Excel 會保存全部歷史資料，並依月份分成不同區塊匯出。妳可以直接用 Excel 的搜尋或篩選功能查看特定月份與分類。</td></tr>`;
+            html += `<tr><td colspan="6">這份 Excel 會保存全部歷史資料，並${payDay === 1 ? '依月份' : `照妳設定的發薪日（每月 ${payDay} 號）`}分成不同區塊匯出。妳可以直接用 Excel 的搜尋或篩選功能查看特定月份與分類。</td></tr>`;
             html += `<tr class="sub-header"><td colspan="2">總收入</td><td colspan="2">總支出</td><td colspan="2">存入預備金</td></tr>`;
             html += `<tr><td colspan="2" class="num good">$${totalIncome.toLocaleString()}</td><td colspan="2" class="num highlight">$${totalExpense.toLocaleString()}</td><td colspan="2" class="num">$${totalSave.toLocaleString()}</td></tr>`;
             html += '</table>';
 
             monthKeys.forEach((monthKey, idx) => {
-                const monthTx = allTx.filter(t => t.date.slice(0, 7) === monthKey);
+                const monthTx = allTx.filter(t => periodKey(t) === monthKey);
                 let monthIncome = 0, monthExpense = 0, monthSave = 0;
                 let envExp = {};
 
@@ -8369,7 +8465,7 @@ function exportToExcel() {
                     }
                 });
 
-                const monthLabel = `${monthKey.split('-')[0]}年 ${parseInt(monthKey.split('-')[1], 10)}月`;
+                const period = periodOf(monthTx[0]), monthLabel = `${period.start.getFullYear()}年 ${period.start.getMonth() + 1}月` + (payDay === 1 ? '' : `（${dayText(period.start)}～${dayText(period.end)}）`);
                 if (idx > 0) html += '<br class="pagebreak">';
                 html += '<table>';
                 html += `<tr><td colspan="6" class="sheet-title">📅 ${monthLabel}</td></tr>`;
