@@ -1196,8 +1196,8 @@
 
         <div class="card" id="shared-settings-card">
             <div class="card-title">共同帳戶設定</div>
-            <div class="form-group"><label>對方名稱</label></div>
-            <div class="form-group"><label>每月共同總預算</label></div>
+            <div class="form-group"><label for="shared-page-partner-name">對方名稱</label><input type="text" id="shared-page-partner-name" placeholder="例如：另一半"></div>
+            <div class="form-group"><label for="shared-page-monthly-budget">每月共同總預算</label><input type="number" step="any" min="0" id="shared-page-monthly-budget" placeholder="例如：12000" inputmode="decimal"></div>
             <div class="form-group">
                 <label>分攤方式</label>
                 <select id="shared-page-split-mode" onchange="toggleSharedRatioGroup()">
@@ -1205,7 +1205,7 @@
                     <option value="ratio">按比例分攤</option>
                 </select>
             </div>
-            <div class="form-group hidden" id="shared-page-ratio-group"><label>我的分攤比例 (%)</label></div>
+            <div class="form-group hidden" id="shared-page-ratio-group"><label for="shared-page-my-ratio">我的分攤比例 (%)</label><input type="number" step="any" min="0" max="100" id="shared-page-my-ratio" placeholder="50" inputmode="decimal"></div>
             <div class="soft-note" style="margin-bottom:12px;">共同帳戶也可以有自己的分類。先從 3～5 類開始就很好用。</div>
             <div id="shared-category-settings-list"></div>
             <button class="btn btn-outline" style="margin-top:8px;" onclick="addSharedCategorySettingRow()"><i class="fas fa-plus"></i> 新增共同分類</button>
@@ -1889,7 +1889,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.18-2';
+        const APP_VERSION = 'v2026.12.19-1';
 
         function isStandaloneDisplayMode() {
             try {
