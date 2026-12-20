@@ -1890,7 +1890,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.20-1';
+        const APP_VERSION = 'v2026.12.20-2';
 
         function isStandaloneDisplayMode() {
             try {
@@ -9306,7 +9306,7 @@ function dxBwRender() {
         const prevBud = dxBw.prevState;
         body.innerHTML = `<div class="dx-bw-q">把生活費分到每一類</div>
             <div class="dx-bw-sub">分到下面的「待分配」變成 $0 就完成了。灰色小字是上期實際花了多少。</div>
-            <div class="dx-chips" style="margin-bottom:10px;"><button type="button" class="dx-chip" onclick="dxBwFill('last')">沿用上個月預算</button><button type="button" class="dx-chip" onclick="dxBwFill('actual')">照上期實際花費</button><button type="button" class="dx-chip" onclick="dxBwFill('zero')">全部清空</button></div>
+            <div class="dx-chips" style="margin-bottom:10px;"><button type="button" class="dx-chip" onclick="dxBwFill('actual')">照上期實際花費</button><button type="button" class="dx-chip" onclick="dxBwFill('zero')">全部清空</button></div>
             ${dxBw.groups.map(g => `<div class="dx-bw-group"><div class="dx-bw-gtitle">${g.main === '固定支出' ? '🏠 固定支出（每月一定要付的）' : '💸 變動支出（日常生活費）'}<span id="dx-bw-g-${g.main}">${dxMoney(dxBwGroupTotal(g))}</span></div>
                 ${(g.envs.length ? g.envs : ['__master__' + g.main]).map(env => {
                     const name = env.startsWith('__master__') ? `${g.main}（總額）` : env;
