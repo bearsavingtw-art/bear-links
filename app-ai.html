@@ -1537,6 +1537,7 @@
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
                     <button class="btn-small btn-small-primary" onclick="exportData(true)"><i class="fas fa-download"></i> 立即備份 JSON</button>
                     <button class="btn-small btn-small-outline" onclick="restoreFromAutoBackup()"><i class="fas fa-rotate-left"></i> 還原瀏覽器最近快照</button>
+                    <div id="safety-copies" data-cls="btn-small btn-small-outline" style="display:contents;"></div>
                 </div>
             </div>
             <p style="font-size:0.75rem; color:var(--info); margin-top:0; margin-bottom:10px;">💡 匯出報表會保存全部歷史資料：Excel 會依月份分成不同工作表；CSV 會把全部資料整理在同一張表。</p>
@@ -1889,7 +1890,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.18-2';
+        const APP_VERSION = 'v2026.12.20-1';
 
         function isStandaloneDisplayMode() {
             try {
@@ -2510,7 +2511,7 @@ function compareLocalAndCloud(cloudRow) {
             else if (cloudTs) newerSide = 'cloud';
             const localTxCount = Array.isArray(transactions) ? transactions.length : 0;
             const cloudTxCount = Array.isArray(payload.tx) ? payload.tx.length : 0;
-            return { hasConflict, localUpdatedAt, cloudUpdatedAt, localFingerprint, cloudFingerprint, hasLocalData, hasCloudData, cloudMeta, localTs, cloudTs, newerSide, localTxCount, cloudTxCount };
+            return { hasConflict, localUpdatedAt, cloudUpdatedAt, localFingerprint, cloudFingerprint, hasLocalData, hasCloudData, cloudMeta, localTs, cloudTs, newerSide, localTxCount, cloudTxCount, cloudData: payload };
         }
 
         function closeSyncConflictModal() {
@@ -2570,13 +2571,14 @@ function compareLocalAndCloud(cloudRow) {
             if (action === 'keep-local') {
                 const cmp = state.compare || {};
                 if ((cmp.cloudTxCount || 0) > (cmp.localTxCount || 0)) {
-                    const msg = `雲端有 ${cmp.cloudTxCount} 筆帳，這台裝置只有 ${cmp.localTxCount || 0} 筆。\n\n確定要用這台覆蓋雲端嗎？雲端多出來的帳會不見，無法復原。\n\n想把雲端的帳拿回這台，請按「取消」，再選「載入雲端」。`;
+                    const msg = `雲端有 ${cmp.cloudTxCount} 筆帳，這台裝置只有 ${cmp.localTxCount || 0} 筆。\n\n確定要用這台覆蓋雲端嗎？雲端多出來的帳會從雲端拿掉，這台會先留一份。\n\n想把雲端的帳拿回這台，請按「取消」，再選「載入雲端」。`;
                     if (!confirm(msg)) {
                         updateCloudAuthStatus({ type: 'warn', badge: '待妳決定', desc: '已取消覆蓋，雲端資料沒有變。' });
                         openSyncConflictModal(cmp, state.mode);
                         return false;
                     }
                 }
+                if (cmp.cloudData && !txCovers(transactions, cmp.cloudData.tx)) keepSafetyCopy(cmp.cloudData);
                 const ok = await saveToCloud('resolve-conflict-keep-local', { force: true });
                 if (ok) updateCloudAuthStatus({ type: 'ok', badge: '已保留本機', desc: '已用這台裝置的版本覆蓋雲端。' });
                 return ok;
@@ -2758,32 +2760,57 @@ function compareLocalAndCloud(cloudRow) {
             };
             renderSyncHints();
 
-            if (sameAsLocal || alreadyApplied) { if (sameAsLocal) rememberSyncedFingerprint(incomingFingerprint); return false; }
+            if (sameAsLocal || (alreadyApplied && source !== 'save')) { if (sameAsLocal) { rememberSyncedFingerprint(incomingFingerprint); cloudConflictPending = false; } return false; }
             const localTxN = Array.isArray(transactions) ? transactions.length : 0;
             const cloudTxN = Array.isArray(payload.tx) ? payload.tx.length : 0;
-            const markConflict = () => {
-                cloudConflictPending = true;
-                lastCloudSnapshotMeta = { ...(lastCloudSnapshotMeta || {}), hasConflict: true };
-                renderSyncHints();
-                updateCloudAuthStatus({ type: 'warn', badge: '發現差異', desc: '這台和雲端的帳本不一樣，先選要保留哪一份。' });
-                return false;
-            };
-            if (!(localTxN === 0 && cloudTxN > 0)) {
-                const syncedBase = lastAppliedCloudFingerprint || localStorage.getItem('bear_last_synced_fp') || '';
-                if (syncedBase) {
-                    if (incomingFingerprint === syncedBase) return false;          // 雲端沒變，這台有新資料，等自動上傳
-                    if (localFingerprint !== syncedBase) return markConflict();    // 兩邊都改過
-                } else if (localTs && cloudTs && cloudTs < localTs) {
-                    return cloudTxN > localTxN ? markConflict() : false;
+            // 這台的比較新，或雲端是空的：留著這台的，等一下自動上傳
+            const keepMine = () => { cloudConflictPending = false; lastQueuedCloudFingerprint = ''; if (source !== 'save') scheduleCloudSave('keep-local'); return false; };
+            if (localTxN > 0 && cloudTxN === 0) return keepMine();
+            if (localTxN === 0 && incomingFingerprint === getSyncedFingerprint()) {
+                // 雲端沒變、這台被刪到一筆都不剩：少量是她自己刪的，很多筆就先問
+                const base = readSyncBase();
+                if (base) return isBigDrop(base.n, 0) ? markCloudConflict() : keepMine();
+            }
+            if (localTxN > 0) {
+                const syncedBase = getSyncedFingerprint(), base = readSyncBase(), unchanged = localUnchangedSinceSync();
+                if (!syncedBase) {
+                    if (txCovers(transactions, payload.tx)) return keepMine();
+                    if (!txCovers(payload.tx, transactions)) return markCloudConflict();
+                } else if (incomingFingerprint === syncedBase) {
+                    if (base && isBigDrop(base.n, localTxN)) return markCloudConflict();
+                    return keepMine();
+                } else if (isBigDrop(unchanged ? localTxN : (base ? base.n : localTxN), cloudTxN)) {
+                    return markCloudConflict();
+                } else if (!unchanged) {
+                    if (!base && txCovers(transactions, payload.tx)) return keepMine();
+                    if (!base && !txCovers(payload.tx, transactions)) return markCloudConflict();
+                    if (base && isBigDrop(base.n, localTxN)) return markCloudConflict();
+                    if (base) {
+                    // 兩邊都有新的：合在一起，再把合好的上傳
+                    const merged = mergeSyncStates(collectAppState(), payload, base, cloudTs > localTs ? 'cloud' : 'local');
+                    keepLocalBeforeReplace(merged);
+                    lastAppliedCloudFingerprint = incomingFingerprint;
+                    rememberSyncedFingerprint(incomingFingerprint, payload, true);
+                    lastAppliedCloudUpdatedAt = cloudUpdatedAt || row.updated_at || '';
+                    cloudConflictPending = false;
+                    lastQueuedCloudFingerprint = '';
+                    applyAppState(merged, { fromCloud: true });
+                    renderAllAfterCloudLoad();
+                    lastQueuedCloudFingerprint = '';
+                    scheduleCloudSave('merge');
+                    showAppToast('兩台裝置新記的帳已合在一起', 'ok');
+                    return true;
+                    }
                 }
             }
 
+            keepLocalBeforeReplace(payload);
             if (cloudUpdatedAt) localStorage.setItem('bear_local_updated_at', cloudUpdatedAt);
             applyAppState(payload, { fromCloud: true });
             renderAllAfterCloudLoad();
             lastQueuedCloudFingerprint = incomingFingerprint;
             lastAppliedCloudFingerprint = incomingFingerprint;
-            rememberSyncedFingerprint(incomingFingerprint);
+            rememberSyncedFingerprint(incomingFingerprint, payload);
             lastAppliedCloudUpdatedAt = cloudUpdatedAt || row.updated_at || '';
             cloudConflictPending = false;
             if (source !== 'init') {
@@ -2843,7 +2870,7 @@ function compareLocalAndCloud(cloudRow) {
             }, CLOUD_BACKGROUND_POLL_MS);
         }
 
-        async function saveToCloud(reason = 'manual', options = {}) {
+        async function saveToCloudNow(reason = 'manual', options = {}) {
             clearTimeout(cloudSaveTimer);
             const user = await getCurrentUser();
             if (!user) return false;
@@ -2856,31 +2883,21 @@ function compareLocalAndCloud(cloudRow) {
                 return true;
             }
 
-            if (!skipConflictCheck) {
-                const { data: remoteRow, error: readError } = await supabaseClient
-                    .from('user_snapshots')
-                    .select('user_id, updated_at, data_json')
-                    .eq('user_id', user.id)
-                    .maybeSingle();
-                if (readError) {
-                    console.error('saveToCloud precheck error:', readError);
-                    updateCloudAuthStatus({ type: 'error', badge: '同步失敗', desc: `同步前檢查失敗：${readError.message}` });
+            if (!force) {
+                let check = 'fail';
+                try { check = await checkCloudBeforeSave(user, fingerprint); } catch (e) { console.error('cloud precheck', e); }
+                if (check === 'done') return true;
+                if (check === 'fail') {
+                    retryCloudSaveLater();
+                    updateCloudAuthStatus({ type: 'warn', badge: '稍後再同步', desc: '現在讀不到雲端，帳先存在這台裝置，連上後會自動同步。' });
                     return false;
                 }
-                if (remoteRow?.data_json) {
-                    const compare = compareLocalAndCloud(remoteRow);
-                    lastCloudSnapshotMeta = { updatedAt: compare.cloudUpdatedAt || remoteRow.updated_at || '', email: user.email, isLoggedIn: true, hasConflict: false };
-                    renderSyncHints();
-                    if (compare.hasConflict && !force) {
-                        updateCloudAuthStatus({
-                            type: 'warn',
-                            badge: '發現差異',
-                            desc: `這台裝置是 ${formatDateTimeDisplay(compare.localUpdatedAt)}，雲端是 ${formatDateTimeDisplay(compare.cloudUpdatedAt)}。先確認要保留哪一份，再決定是否同步。`
-                        });
-                        cloudConflictPending = true;
-                        openSyncConflictModal(compare, 'save');
-                        return 'conflict';
+                if (check === 'conflict') {
+                    if (!skipConflictCheck) {
+                        const { data: row } = await supabaseClient.from('user_snapshots').select('user_id, updated_at, data_json').eq('user_id', user.id).maybeSingle();
+                        if (row && row.data_json) openSyncConflictModal(compareLocalAndCloud(row), 'save');
                     }
+                    return 'conflict';
                 }
             }
 
@@ -2901,13 +2918,14 @@ function compareLocalAndCloud(cloudRow) {
                 }, { onConflict: 'user_id' });
             if (error) {
                 console.error('saveToCloud error:', error);
+                retryCloudSaveLater();
                 updateCloudAuthStatus({ type: 'error', badge: '同步失敗', desc: `雲端同步失敗：${error.message}` });
                 return false;
             }
             lastCloudWriteAt = Date.now();
             lastCloudReadAt = Date.now();
             lastAppliedCloudFingerprint = fingerprint || '';
-            rememberSyncedFingerprint(fingerprint);
+            rememberSyncedFingerprint(fingerprint, payload);
             lastQueuedCloudFingerprint = fingerprint || '';
             lastAppliedCloudUpdatedAt = nowIso;
             lastCloudSnapshotFingerprint = fingerprint || '';
@@ -2959,12 +2977,13 @@ function compareLocalAndCloud(cloudRow) {
                 if (!silent) openSyncConflictModal(compare, 'load');
                 return 'conflict';
             }
+            keepLocalBeforeReplace(data.data_json);
             if (compare.cloudUpdatedAt) localStorage.setItem('bear_local_updated_at', compare.cloudUpdatedAt);
             applyAppState(data.data_json, { fromCloud: true });
             renderAllAfterCloudLoad();
             lastQueuedCloudFingerprint = compare.cloudFingerprint || buildStateFingerprint(data.data_json || {});
             lastAppliedCloudFingerprint = lastQueuedCloudFingerprint;
-            rememberSyncedFingerprint(lastAppliedCloudFingerprint);
+            rememberSyncedFingerprint(lastAppliedCloudFingerprint, data.data_json);
             lastAppliedCloudUpdatedAt = compare.cloudUpdatedAt || data.updated_at || '';
             lastCloudSnapshotFingerprint = compare.cloudFingerprint || buildStateFingerprint(data.data_json || {});
             lastCloudSnapshotMeta = { updatedAt: compare.cloudUpdatedAt || data.updated_at || '', email: user.email, isLoggedIn: true, hasConflict: false };
@@ -2983,7 +3002,189 @@ function compareLocalAndCloud(cloudRow) {
 
         let cloudConflictPending = false;
 
-        function rememberSyncedFingerprint(fp) { try { if (fp) localStorage.setItem('bear_last_synced_fp', fp); } catch (e) {} }
+        // ===== 同步保護：上傳前先看雲端、兩邊都有新帳就合併、帳突然變少就先問、被換掉的帳留一份 =====
+        const SYNC_BASE_KEY = 'bear_sync_base', SAFETY_KEY = 'bear_safety_copies';
+        let syncRetryTimer = null, syncToastShown = false, cloudSaveChain = Promise.resolve();
+
+        function syncHash(v) {
+            const s = stableStringify(v) || '';
+            let h = 5381;
+            for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+            return h.toString(36) + '.' + s.length.toString(36);
+        }
+        // 有 id 的清單和一般物件可以一筆一筆比，其他的整包比
+        function syncSubs(v) {
+            if (Array.isArray(v)) {
+                if (!v.every(x => x && typeof x === 'object' && x.id != null)) return null;
+                const m = new Map(v.map(x => [String(x.id), x]));
+                return m.size === v.length ? m : null;
+            }
+            return v && typeof v === 'object' ? new Map(Object.entries(v)) : null;
+        }
+        function syncIndex(data) {
+            const o = {};
+            Object.keys(data || {}).forEach(k => {
+                if (k === '_syncMeta' || k === 'exported_at') return;
+                const subs = syncSubs(data[k]);
+                o[k] = { w: syncHash(data[k]) };
+                if (subs) o[k].s = Object.fromEntries([...subs].map(([i, x]) => [i, syncHash(x)]));
+            });
+            return o;
+        }
+        function currentSyncUid() { return (cachedAuthUser && cachedAuthUser.id) || ''; }
+        function getSyncedFingerprint() {
+            if (lastAppliedCloudFingerprint) return lastAppliedCloudFingerprint;
+            const uid = localStorage.getItem('bear_last_synced_uid') || '';
+            if (uid && currentSyncUid() && uid !== currentSyncUid()) return '';   // 換了帳號，之前的紀錄不算
+            return localStorage.getItem('bear_last_synced_fp') || '';
+        }
+        function readSyncBase() {
+            try {
+                const b = JSON.parse(localStorage.getItem(SYNC_BASE_KEY) || 'null');
+                return b && b.l && b.fp && b.fp === getSyncedFingerprint() ? b : null;
+            } catch (e) { return null; }
+        }
+        // cloudData：雲端那一份；unsaved：這台還有沒上傳的新帳，只能用雲端那份當基準
+        function rememberSyncedFingerprint(fp, cloudData = null, unsaved = false) {
+            if (!fp) return;
+            try {
+                localStorage.setItem('bear_last_synced_fp', fp);
+                localStorage.setItem('bear_last_synced_uid', currentSyncUid());
+            } catch (e) {}
+            try {
+                const c = cloudData ? syncIndex(cloudData) : null;
+                const l = unsaved && c ? c : syncIndex(collectAppState());
+                const n = unsaved && cloudData ? (cloudData.tx || []).length : transactions.length;
+                const same = !c || JSON.stringify(c) === JSON.stringify(l);
+                localStorage.setItem(SYNC_BASE_KEY, JSON.stringify({ fp, n, l, c: same ? null : c }));
+            } catch (e) { try { localStorage.removeItem(SYNC_BASE_KEY); } catch (e2) {} }
+        }
+        function localUnchangedSinceSync() {
+            const fp = getSyncedFingerprint();
+            if (!fp) return false;
+            if (getLocalStateFingerprint() === fp) return true;
+            const b = readSyncBase();
+            if (!b) return false;
+            const now = syncIndex(collectAppState());
+            return [...new Set([...Object.keys(now), ...Object.keys(b.l)])].every(k => (now[k] || {}).w === (b.l[k] || {}).w);
+        }
+        function isBigDrop(from, to) { return to === 0 ? from >= 3 : (from - to >= 10 && to < from / 2); }
+        function txIndex(list) { return new Map((list || []).map(t => [String(t.id), syncHash(t)])); }
+        function txCovers(big, small) { const m = txIndex(big); return (small || []).every(t => m.get(String(t.id)) === syncHash(t)); }
+
+        // 三方合併：只有一邊改過就用那一邊；兩邊都改同一筆，用比較新的；一邊刪一邊改，留著
+        function mergeSyncStates(local, cloud, base, newer) {
+            const out = {}, BL = base.l, BC = base.c || base.l;
+            const keys = new Set([...Object.keys(cloud), ...Object.keys(local)]);
+            ['_syncMeta', 'exported_at'].forEach(k => keys.delete(k));
+            keys.forEach(k => {
+                const L = local[k], C = cloud[k], lw = L === undefined ? '' : syncHash(L), cw = C === undefined ? '' : syncHash(C);
+                const bl = BL[k] || {}, bc = BC[k] || {};
+                if (C === undefined || lw === cw) { out[k] = L; return; }
+                if (L === undefined || lw === bl.w) { out[k] = C; return; }
+                if (cw === bc.w) { out[k] = L; return; }
+                const ls = syncSubs(L), cs = syncSubs(C);
+                if (!ls || !cs || Array.isArray(L) !== Array.isArray(C)) { out[k] = newer === 'cloud' ? C : L; return; }
+                const res = new Map();
+                new Set([...cs.keys(), ...ls.keys()]).forEach(i => {
+                    const lh = ls.has(i) ? syncHash(ls.get(i)) : undefined, ch = cs.has(i) ? syncHash(cs.get(i)) : undefined;
+                    let side;
+                    if (lh === ch) side = ls;
+                    else if (lh === (bl.s || {})[i]) side = cs;
+                    else if (ch === (bc.s || {})[i]) side = ls;
+                    else if (lh === undefined) side = cs;
+                    else if (ch === undefined) side = ls;
+                    else side = newer === 'cloud' ? cs : ls;
+                    if (side.has(i)) res.set(i, side.get(i));
+                });
+                out[k] = Array.isArray(L) ? [...res.values()] : Object.fromEntries(res);
+            });
+            return out;
+        }
+
+        // ---- 被換掉之前，先留一份在這台 ----
+        function readSafetyCopies() { try { const a = JSON.parse(localStorage.getItem(SAFETY_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+        function keepSafetyCopy(data) {
+            if (!data || !Array.isArray(data.tx) || !data.tx.length) return;
+            try {
+                const clean = { ...data }; delete clean._syncMeta;
+                const fp = buildStateFingerprint(clean);
+                let list = readSafetyCopies();
+                if (list.some(x => x.fp === fp)) return;
+                list = [{ id: Date.now(), at: new Date().toISOString(), n: clean.tx.length, fp, data: clean }, ...list].slice(0, 3);
+                // 手機和瀏覽器能存的大小有限，留空間給正在用的帳
+                let used = 0;
+                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== SAFETY_KEY) used += k.length + (localStorage.getItem(k) || '').length; }
+                while (list.length && used + JSON.stringify(list).length > 3500000) list.pop();
+                localStorage.setItem(SAFETY_KEY, JSON.stringify(list));
+                renderSafetyCopies();
+            } catch (e) { console.error('keepSafetyCopy', e); }
+        }
+        // 換成新的一份會讓這台的帳不見時，才需要留
+        function keepLocalBeforeReplace(incoming) {
+            if (transactions.length && !txCovers((incoming && incoming.tx) || [], transactions)) keepSafetyCopy(collectAppState());
+        }
+        function renderSafetyCopies() {
+            const box = document.getElementById('safety-copies');
+            if (!box) return;
+            const cls = box.dataset.cls || '';
+            box.innerHTML = readSafetyCopies().map(c => `<button type="button" class="${cls}" onclick="restoreSafetyCopy(${Number(c.id)})"><span>拿回換掉前的帳（${Number(c.n)} 筆）<small style="display:block;">${formatDateTimeDisplay(c.at)} 自動留的</small></span>${cls === 'ux-rowbtn' ? '<i class="fas fa-chevron-right"></i>' : ''}</button>`).join('');
+        }
+        async function restoreSafetyCopy(id) {
+            const copy = readSafetyCopies().find(c => c.id === id);
+            if (!copy) return;
+            const msg = `這份有 ${copy.n} 筆帳，是 ${formatDateTimeDisplay(copy.at)} 留的。\n\n要換成這一份嗎？現在的 ${transactions.length} 筆也會先留一份，之後可以再換回來。`;
+            if (!(typeof uxConfirm === 'function' ? await uxConfirm(msg) : window.confirm(msg))) return;
+            keepSafetyCopy(collectAppState());
+            applyAppState(copy.data);
+            renderAllAfterCloudLoad();
+            renderSafetyCopies();
+            showAppToast(`已拿回 ${copy.n} 筆帳`, 'ok');
+        }
+
+        function retryCloudSaveLater() {
+            lastQueuedCloudFingerprint = '';
+            clearTimeout(syncRetryTimer);
+            syncRetryTimer = setTimeout(() => scheduleCloudSave('retry'), 30000);
+        }
+        function markCloudConflict() {
+            cloudConflictPending = true;
+            lastQueuedCloudFingerprint = '';
+            lastCloudSnapshotMeta = { ...(lastCloudSnapshotMeta || {}), hasConflict: true };
+            renderSyncHints();
+            updateCloudAuthStatus({ type: 'warn', badge: '發現差異', desc: '這台和雲端的帳本不一樣，先選要保留哪一份。' });
+            if (!syncToastShown) { syncToastShown = true; showAppToast('這台和雲端的帳不一樣，到「設定」的雲端備份選要留哪一份', 'warn', 5000); }
+            return false;
+        }
+
+        // 上傳前一定先看雲端。go＝可以上傳；done＝已經處理好；conflict＝要她選；fail＝讀不到雲端，先不要上傳
+        async function checkCloudBeforeSave(user, fingerprint) {
+            const table = () => supabaseClient.from('user_snapshots');
+            const synced = getSyncedFingerprint(), base = readSyncBase();
+            if (synced && transactions.length > 0) {
+                const { data: head, error } = await table().select('updated_at, fp:data_json->_syncMeta->>fingerprint').eq('user_id', user.id).maybeSingle();
+                if (error) return 'fail';
+                if (!head) return 'go';
+                if (head.fp && head.fp === synced) {
+                    if (base && isBigDrop(base.n, transactions.length)) { markCloudConflict(); return 'conflict'; }
+                    return 'go';
+                }
+            }
+            const { data: row, error } = await table().select('user_id, updated_at, data_json').eq('user_id', user.id).maybeSingle();
+            if (error) return 'fail';
+            if (!row || !row.data_json) return 'go';
+            cloudConflictPending = false;
+            if (await applyIncomingCloudSnapshot(row, 'save')) return 'done';
+            if (cloudConflictPending) return 'conflict';
+            return getLocalStateFingerprint() === ((row.data_json._syncMeta || {}).fingerprint || buildStateFingerprint(row.data_json)) ? 'done' : 'go';
+        }
+        // 一次只做一個上傳，免得互相蓋掉
+        function saveToCloud(reason = 'manual', options = {}) {
+            const prev = cloudSaveChain;
+            const run = Promise.race([prev.catch(() => {}), new Promise(r => setTimeout(r, 20000))]).then(() => saveToCloudNow(reason, options));
+            cloudSaveChain = run;
+            return run;
+        }
 
         function scheduleCloudSave(reason = 'autosave') {
             if (suppressCloudAutoSave) return;
@@ -8581,6 +8782,7 @@ function exportToExcel() {
         }
 
         function renderBackupStatus() {
+            renderSafetyCopies();
             const autoEl = document.getElementById('backup-last-auto');
             const manualEl = document.getElementById('backup-last-manual');
             const banner = document.getElementById('backup-reminder-banner');
@@ -9530,16 +9732,19 @@ function dxBwSave() {
             const row = await readRemote();
             if (!row || !row.data_json) { await saveToCloud('smart-sync', { force: true }); setMsg('已把這台的帳本備份到雲端。', 'ok'); return; }
             const c = compareLocalAndCloud(row);
-            const base = lastAppliedCloudFingerprint || localStorage.getItem('bear_last_synced_fp') || '';
             if (c.localFingerprint === c.cloudFingerprint) {
                 rememberSyncedFingerprint(c.cloudFingerprint);
                 lastCloudSnapshotFingerprint = c.cloudFingerprint;
                 lastCloudSnapshotMeta = { ...(lastCloudSnapshotMeta || {}), updatedAt: c.cloudUpdatedAt || row.updated_at || '', isLoggedIn: true, hasConflict: false };
                 setMsg('已經是最新的，這台和雲端一樣。', 'ok'); return;
             }
-            if ((c.localTxCount || 0) === 0 && (c.cloudTxCount || 0) > 0) { await loadFromCloud({ force: true }); setMsg('已載入雲端的帳本。', 'ok'); return; }
-            if (base && c.cloudFingerprint === base) { await saveToCloud('smart-sync', { force: true }); setMsg('已把這台的新資料備份到雲端。', 'ok'); return; }
-            if (base && c.localFingerprint === base) { await loadFromCloud({ force: true }); setMsg('已載入雲端的新資料。', 'ok'); return; }
+            cloudConflictPending = false;
+            const took = await applyIncomingCloudSnapshot(row, 'save');
+            if (!cloudConflictPending) {
+                const saved = await saveToCloud('smart-sync');
+                if (saved === true) { setMsg(took ? '已載入雲端的新資料，兩邊一樣了。' : '已把這台的新資料備份到雲端。', 'ok'); return; }
+                if (saved !== 'conflict') throw new Error('sync');
+            }
             cloudConflictPending = true;
             window.__cuConflict = { compare: c, mode: 'load' };
         } catch (e) {
