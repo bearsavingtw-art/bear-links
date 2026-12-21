@@ -1890,7 +1890,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.20-2';
+        const APP_VERSION = 'v2026.12.21-1';
 
         function isStandaloneDisplayMode() {
             try {
@@ -5967,32 +5967,75 @@ function getSharedBudgetSummary(cycleTx) {
             renderDashboard();
         }
 
-        function getSinkingEffectiveSaved(env, options = {}) {
-            const includeCurrentMonth = options.includeCurrentMonth !== false;
-            const todayMonthIndex = new Date().getMonth();
-            const lastIncludedMonth = includeCurrentMonth ? todayMonthIndex : todayMonthIndex - 1;
+        // ---------- 預存支出跨年：月份格子只算「今年」，去年填的併進已存金額 ----------
+        function planNow() {
+            const now = new Date(), start = getCycleBoundary(now, sysSettings.cycleStart).start;
+            // 發薪日還沒到的一月初，仍算在去年十二月那一期
+            return start.getFullYear() < now.getFullYear() ? { y: start.getFullYear(), m: 11 } : { y: now.getFullYear(), m: now.getMonth() };
+        }
 
-            let manualSavesByMonth = Array(12).fill(0);
+        // 這個預備金記過的「存入」：今年的照月份分，其他年份的直接加總
+        function planSavesByYear(env, year) {
+            const byMonth = Array(12).fill(0); let others = 0;
             transactions.forEach(t => {
-                if (t.type === 'save' && t.category === env) {
-                    let mIndex = new Date(t.date).getMonth();
-                    manualSavesByMonth[mIndex] += t.amount;
-                }
+                if (t.type !== 'save' || t.category !== env) return;
+                const d = new Date(t.date), amount = Number(t.amount) || 0;
+                const y = Math.min(d.getFullYear(), Number(getTxCycleMonthKey(t).slice(0, 4)) || d.getFullYear());
+                if (y === year) byMonth[d.getMonth()] += amount; else others += amount;
             });
+            return { byMonth, others };
+        }
 
-            let effectiveSaved = 0;
-            for (let m = 0; m < 12; m++) {
-                let planned = 0;
-                if (monthlySavedPlans[env] && monthlySavedPlans[env][m] !== '' && monthlySavedPlans[env][m] !== undefined) {
-                    planned = parseFloat(monthlySavedPlans[env][m]) || 0;
-                }
-                let manual = manualSavesByMonth[m] || 0;
+        function sumPlanSaved(env, plan, lastMonth) {
+            const now = planNow(), saves = planSavesByYear(env, now.y), last = lastMonth === undefined ? now.m : lastMonth;
+            return saves.byMonth.reduce((sum, v, m) => sum + (m <= last ? Math.max(parseFloat((plan || [])[m]) || 0, v) : v), saves.others);
+        }
 
-                if (m <= lastIncludedMonth) effectiveSaved += Math.max(planned, manual);
-                else effectiveSaved += manual;
+        function rollPlanYear() {
+            const now = planNow().y, num = v => parseFloat(v) || 0;
+            const has = [monthlySavedPlans].concat(Object.values(budgetCycleConfigs || {}).map(c => (c && c.monthlySavedPlans) || {}))
+                .some(p => Object.values(p || {}).some(a => Array.isArray(a) && a.some(v => num(v) > 0)));
+            if (!has && !sysSettings.dxPlanYear) return;
+            // 設定檔的代號是那一期開始日（可能差一天），加兩天再看是哪一年
+            const yearOf = key => new Date(new Date(key).getTime() + 1728e5).getFullYear();
+            const keys = Object.keys(budgetCycleConfigs || {}).filter(k => yearOf(k)).sort();
+            const was = Number(sysSettings.dxPlanYear) || (keys.length ? Math.min(now, yearOf(keys[keys.length - 1])) : now);
+            if (was === now && Number(sysSettings.dxPlanYear) === now) return;
+            if (was < now && has) {
+                const oldInit = cloneJson(initSaved || {}), oldPlans = cloneJson(monthlySavedPlans || {}), extra = {};
+                const olds = keys.filter(k => yearOf(k) <= was).map(k => budgetCycleConfigs[k]).concat({ initSaved: oldInit, monthlySavedPlans: oldPlans });
+                const seen = (env, m) => olds.map(c => num((((c.monthlySavedPlans || {})[env]) || [])[m]));
+                Object.keys(oldPlans).forEach(env => {
+                    const plan = oldPlans[env]; if (!Array.isArray(plan)) return;
+                    const by = planSavesByYear(env, was).byMonth;
+                    extra[env] = plan.reduce((s, v, m) => s + Math.max(0, num(v) - by[m]), 0);
+                    if (extra[env]) initSaved[env] = num(oldInit[env]) + extra[env];
+                    const auto = (sysSettings.dxAutoPlan || {})[env] ? num(plan[11]) : 0;
+                    monthlySavedPlans[env] = Array(12).fill(auto || '');
+                });
+                // 去年底就先打開今年的月份：自己填過的新數字留著，只是照抄去年的就清掉
+                keys.filter(k => yearOf(k) >= now).forEach(k => {
+                    const c = budgetCycleConfigs[k]; c.monthlySavedPlans = c.monthlySavedPlans || {}; c.initSaved = c.initSaved || {};
+                    Object.keys(extra).forEach(env => {
+                        const p = c.monthlySavedPlans[env];
+                        const edited = Array.isArray(p) && p.some((v, m) => num(v) > 0 && !seen(env, m).includes(num(v)));
+                        if (!edited) c.monthlySavedPlans[env] = cloneJson(monthlySavedPlans[env]);
+                        if (olds.some(o => num((o.initSaved || {})[env]) === num(c.initSaved[env]))) c.initSaved[env] = initSaved[env] === undefined ? '' : initSaved[env];
+                    });
+                });
+                const cur = budgetCycleConfigs[getCycleConfigKey(new Date())];
+                if (cur) Object.keys(extra).forEach(env => { monthlySavedPlans[env] = cloneJson(cur.monthlySavedPlans[env]); initSaved[env] = cur.initSaved[env]; });
+                persistBudgetGlobals();
+                persistBudgetCycleConfigs();
             }
+            sysSettings.dxPlanYear = now;
+            localStorage.setItem('bear_sys_settings', JSON.stringify(sysSettings));
+            writeAutoBackup('plan-year');
+        }
 
-            return effectiveSaved;
+        function getSinkingEffectiveSaved(env, options = {}) {
+            const last = options.includeCurrentMonth !== false ? undefined : planNow().m - 1;
+            return sumPlanSaved(env, monthlySavedPlans[env], last);
         }
 
         function calculateSinkingCurrentBalance(env) {
@@ -6020,28 +6063,7 @@ function getSharedBudgetSummary(cycleTx) {
             const snapshotInitSaved = (state && state.initSaved) || {};
             const snapshotPlans = (state && state.monthlySavedPlans) || {};
             const initialVal = snapshotInitSaved[env] || 0;
-            const today = new Date();
-            const includeCurrentMonth = true;
-            const lastIncludedMonth = includeCurrentMonth ? today.getMonth() : today.getMonth() - 1;
-            const manualSavesByMonth = Array(12).fill(0);
-
-            transactions.forEach(t => {
-                if (t.type !== 'save' || t.mainCategory !== '預存支出' || t.category !== env) return;
-                const txDate = new Date(t.date);
-                const mIndex = txDate.getMonth();
-                if (mIndex >= 0 && mIndex < 12) manualSavesByMonth[mIndex] += t.amount;
-            });
-
-            let effectiveSaved = 0;
-            for (let m = 0; m < 12; m++) {
-                let planned = 0;
-                if (snapshotPlans[env] && snapshotPlans[env][m] !== '' && snapshotPlans[env][m] !== undefined) {
-                    planned = parseFloat(snapshotPlans[env][m]) || 0;
-                }
-                let manual = manualSavesByMonth[m] || 0;
-                if (m <= lastIncludedMonth) effectiveSaved += Math.max(planned, manual);
-                else effectiveSaved += manual;
-            }
+            const effectiveSaved = sumPlanSaved(env, snapshotPlans[env]);
 
             let totalSaved = initialVal + effectiveSaved;
             let totalSpent = 0;
@@ -6236,7 +6258,7 @@ function getSharedBudgetSummary(cycleTx) {
                 (renderEnvelopes[mainCat] || []).forEach((env, index) => {
                     let goalVal = renderYearlyGoals[env] ?? '';
                     let initVal = renderInitSaved[env] ?? ''; 
-                    let currentBalance = calculateSinkingCurrentBalanceFromState(env, budgetState);
+                    let currentBalance = calculateSinkingCurrentBalanceFromState(env, getCycleBoundary(dashboardViewDate, sysSettings.cycleStart).start.getFullYear() < planNow().y ? getBudgetStateForDate(new Date()) : budgetState);
                     const renderPlan = Array.isArray(renderMonthlySavedPlans[env]) ? renderMonthlySavedPlans[env] : Array(12).fill('');
 
                     let monthMatrixHtml = '<div class="month-matrix">';
@@ -6495,6 +6517,7 @@ function getSharedBudgetSummary(cycleTx) {
         }
 
 function renderDashboard() {
+            rollPlanYear();
     try { renderOnboardingChecklist(); } catch (e) { console.warn('onboarding checklist', e); }
             sortTransactions(); const currentCycle = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart); const realTodayCycle = getCycleBoundary(new Date(), sysSettings.cycleStart);
             let timeStatus = 'current'; const currentCycleTime = currentCycle.start.getTime(); const realTodayCycleTime = realTodayCycle.start.getTime();
@@ -6923,7 +6946,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
             const nextVal = Math.max(0, currentVal + delta);
             state.monthlySavedPlans[env][monthIndex] = nextVal > 0 ? nextVal : '';
             budgetCycleConfigs[cycleConfigKey] = buildBudgetCycleSnapshotFromState(state);
-            if (cycleConfigKey === getCycleConfigKey(dashboardViewDate) || cycleConfigKey === getCycleConfigKey(new Date())) {
+            if (cycleConfigKey === getCycleConfigKey(new Date()) || (cycleConfigKey === getCycleConfigKey(dashboardViewDate) && getCycleBoundary(dashboardViewDate, sysSettings.cycleStart).start.getFullYear() === planNow().y)) {
                 monthlySavedPlans = cloneJson(state.monthlySavedPlans || {});
                 persistBudgetGlobals();
             }
