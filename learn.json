@@ -2,6 +2,40 @@
   "_說明": "教學與新功能清單。新增一筆放在 items 最前面（新手教學依清單順序推給新用戶，先後有意義就照想看的順序排）；type 只能是 tutorial（新手教學）或 feature（新功能）；video／poster 可省略（只放文字）；chapters 的 t 是秒數。id 一旦發布就不要改（用來記錄看過沒）。 首頁小卡用 card（短標題）與 cardSub（一句話），沒填就用 title。 images 是圖片教學（直式 9:16，左右滑）。",
   "items": [
     {
+      "id": "feature-pro-2026-12",
+      "type": "feature",
+      "date": "2026-12-23",
+      "title": "Pro 功能預覽：先看這 10 個",
+      "desc": "20 秒看完 Pro 有什麼。現在可以先試，1 月下旬起 Pro 功能需要訂閱；記帳不用訂閱，照常記。",
+      "duration": "0:20",
+      "video": "media/feature-pro-2026-12.mp4",
+      "poster": "media/feature-pro-2026-12.jpg",
+      "chapters": [
+        {
+          "t": 1.5,
+          "label": "AI 記帳與月報"
+        },
+        {
+          "t": 4.5,
+          "label": "共同帳戶"
+        },
+        {
+          "t": 6,
+          "label": "月曆與分析"
+        },
+        {
+          "t": 10.5,
+          "label": "預算與目標"
+        },
+        {
+          "t": 13.5,
+          "label": "紀錄與 Excel"
+        }
+      ],
+      "card": "Pro 功能預覽",
+      "cardSub": "20 秒看完，現在可以先試"
+    },
+    {
       "id": "tutorial-1-3-2026-12",
       "type": "tutorial",
       "date": "2026-12-22",
