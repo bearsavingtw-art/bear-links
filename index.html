@@ -626,6 +626,63 @@
             }
         }
 
+        /* 賣場按鈕＋購買指南影片（2027-01） */
+        .hero-content .nav-app { margin: 0 auto 46px; }
+        @media (min-width: 641px) { .hero { height: auto; min-height: max(85vh, 720px); padding: 70px 0 110px; } }
+        /* 賣場、免費工具同寬置中；圓形「選購指南」掛在賣場按鈕右邊 */
+        .hero .hero-actions { --w: 300px; flex-direction: column; flex-wrap: nowrap; width: 100%; gap: 16px; }
+        .store-row { position: relative; width: var(--w); }
+        .hero .hero-actions .btn-store-primary, .hero .hero-actions .btn-tools-secondary {
+            display: flex; align-items: center; justify-content: center; width: var(--w); min-height: 58px; padding: 10px 8px; white-space: nowrap;
+        }
+        .btn-guide {
+            position: absolute; left: calc(100% + 10px); top: 50%; width: 61px; height: 61px; margin-top: -30.5px; padding: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 0; border-radius: 50%; cursor: pointer; background: #FFF1A8; color: #5a3a2c;
+            font: 700 0.81rem/1.2 'Noto Serif TC', serif;
+            animation: guidePulse 2.2s ease-out infinite; transition: transform 0.3s;
+        }
+        .btn-guide i { font-size: 0.6rem; color: #7A1F38; margin-bottom: 2px; }
+        .btn-guide:hover { transform: translateY(-3px); }
+        @keyframes guidePulse {
+            0% { box-shadow: 0 8px 20px rgba(90,77,65,0.25), 0 0 0 0 rgba(255,241,168,0.75); }
+            70%, 100% { box-shadow: 0 8px 20px rgba(90,77,65,0.25), 0 0 0 10px rgba(255,241,168,0); }
+        }
+        .guide-modal { position: fixed; inset: 0; z-index: 3000; display: none; align-items: center; justify-content: center; padding: 12px; background: rgba(50,40,33,0.72); }
+        .guide-modal.open { display: flex; }
+        .guide-box {
+            width: min(100%, 420px); max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; gap: 10px;
+            background: var(--bg-color); border-radius: 22px; padding: 14px; font-family: 'Noto Serif TC', serif; line-height: 1.5;
+        }
+        .guide-head { display: flex; align-items: center; justify-content: space-between; font-size: 1.1rem; font-weight: 700; padding-left: 6px; }
+        .guide-close { width: 44px; height: 44px; border: 0; background: none; color: var(--text-primary); font-size: 1.3rem; cursor: pointer; }
+        .guide-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .guide-tabs button {
+            min-height: 46px; border-radius: 14px; border: 1px solid var(--accent); background: #fff; color: var(--text-primary);
+            font: 600 1rem 'Noto Serif TC', serif; cursor: pointer;
+        }
+        .guide-tabs button small { font-size: 0.82rem; font-weight: 400; margin-left: 4px; }
+        .guide-tabs button[aria-pressed="true"] { background: #8f6a62; border-color: #8f6a62; color: #fff; }
+        .guide-video { flex: 1 1 auto; min-height: 0; height: 62vh; width: 100%; border-radius: 16px; background: #FFF6C4; object-fit: contain; display: block; }
+        .guide-jump { display: none; gap: 8px; overflow-x: auto; flex-shrink: 0; padding-bottom: 2px; }
+        .guide-jump.show { display: flex; }
+        .guide-jump button {
+            flex-shrink: 0; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 0; background: #f0e6e2; color: var(--text-primary);
+            font: 600 0.92rem 'Noto Serif TC', serif; cursor: pointer;
+        }
+        .guide-store {
+            display: flex; align-items: center; justify-content: center; min-height: 50px; flex-shrink: 0; border-radius: 50px;
+            background: #7A1F38; color: #fff; text-decoration: none; font-weight: 700; letter-spacing: 1px;
+        }
+        @media (max-width: 640px) {
+            .hero .hero-actions { --w: min(100vw - 164px, 300px); }
+            .hero .hero-actions .btn-store-primary, .hero .hero-actions .btn-tools-secondary { letter-spacing: 0; }
+            .btn-guide { left: calc(100% + 7px); width: 58px; height: 58px; margin-top: -29px; }
+        }
+        @media (max-width: 380px) {
+            .hero .hero-actions .btn-store-primary, .hero .hero-actions .btn-tools-secondary { font-size: 0.92rem; }
+        }
+        @media (prefers-reduced-motion: reduce) { .btn-guide { animation: none; box-shadow: 0 8px 20px rgba(90,77,65,0.25); } }
     </style>
 </head>
 <body>
@@ -645,17 +702,22 @@
             <source src="hero.mp4" type="video/mp4">
         </video>
         <div class="hero-content">
+            <h1>Make Ordinary<br>Life Confident.</h1>
+            <p>存錢不用靠意志力，<br>做好預算分配就能不再逼自己</p>
             <a href="https://apps.apple.com/tw/app/bear%E8%A8%98%E5%B8%B3%E5%AD%98%E9%8C%A2/id6842302976" target="_blank" rel="noopener" class="nav-app" aria-label="iPhone App Bear記帳存錢 已上線，到 App Store 下載">
                 <img src="app-store-icon.png" alt="Bear記帳存錢 App 圖示">
                 <span class="tap-hint" aria-hidden="true"><span class="tap-finger">👆</span><span class="tap-text">點擊下載（免費試用一個月開跑中）</span></span>
                 <span class="nav-app-text"><span class="nav-app-tag">【iPhone App】</span><span>Bear記帳存錢 已上線</span></span>
             </a>
-            <h1>Make Ordinary<br>Life Confident.</h1>
-            <p>存錢不用靠意志力，<br>做好預算分配就能不再逼自己</p>
             <div class="hero-actions">
+                <div class="store-row">
                 <a href="https://myship.7-11.com.tw/general/detail/GM2502152714662?utm_source=ig&utm_medium=social" target="_blank" rel="noopener" class="btn-store-primary">
                     前往實體工具賣場 <i class="fas fa-shopping-bag" style="font-size:0.85em;"></i>
                 </a>
+                <button type="button" class="btn-guide" id="guideOpen" aria-haspopup="dialog">
+                    <i class="fas fa-play" aria-hidden="true"></i><span>選購<br>指南</span>
+                </button>
+                </div>
                 <a href="tools.html" class="btn-tools-secondary">
                     找到適合我的免費工具 <i class="fas fa-arrow-right" style="margin-left:8px; font-size:0.8em;"></i>
                 </a>
@@ -666,6 +728,29 @@
             <i class="fas fa-chevron-down"></i>
         </div>
     </header>
+
+    <div class="guide-modal" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+        <div class="guide-box">
+            <div class="guide-head"><span id="guideTitle">賣場選購指南</span><button type="button" class="guide-close" id="guideClose" aria-label="關閉"><i class="fas fa-times"></i></button></div>
+            <div class="guide-tabs">
+                <button type="button" data-guide="short" aria-pressed="true">簡單版<small>44 秒</small></button>
+                <button type="button" data-guide="full" aria-pressed="false">詳細版<small>2 分 9 秒</small></button>
+            </div>
+            <video class="guide-video" id="guideVideo" controls playsinline preload="none"></video>
+            <div class="guide-jump" id="guideJump">
+                <button type="button" data-t="3.3">三種用法</button>
+                <button type="button" data-t="9.7">書衣花色</button>
+                <button type="button" data-t="29.0">配件套餐</button>
+                <button type="button" data-t="47.2">記帳本</button>
+                <button type="button" data-t="54.2">手帳本</button>
+                <button type="button" data-t="67.2">加購小物</button>
+                <button type="button" data-t="83.8">桌面文具</button>
+                <button type="button" data-t="90.8">怎麼下單</button>
+                <button type="button" data-t="102.9">出貨時間</button>
+            </div>
+            <a class="guide-store" href="https://myship.7-11.com.tw/general/detail/GM2502152714662?utm_source=ig&utm_medium=social" target="_blank" rel="noopener">看懂了，前往賣場</a>
+        </div>
+    </div>
 
     <nav class="section-nav" id="sectionNav" aria-label="頁面區塊導覽">
         <div class="section-nav-inner">
@@ -1180,6 +1265,42 @@
             if (window.instgrm) { window.instgrm.Embeds.process(); }
             else { setTimeout(function(){ if (window.instgrm) window.instgrm.Embeds.process(); }, 1000); }
         };
+
+        // 賣場購買指南影片：打開才載入，關掉就停
+        (function () {
+            const modal = document.getElementById('guideModal'), video = document.getElementById('guideVideo');
+            const jump = document.getElementById('guideJump'), openBtn = document.getElementById('guideOpen');
+            const tabs = modal.querySelectorAll('[data-guide]');
+            let now = '';
+            function play() { const p = video.play(); if (p) p.catch(function () {}); }
+            function pick(name) {
+                tabs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.guide === name); });
+                jump.classList.toggle('show', name === 'full');
+                if (now !== name) {
+                    now = name;
+                    video.poster = 'media/shop-guide-' + name + '.jpg';
+                    video.src = 'media/shop-guide-' + name + '.mp4';
+                }
+                play();
+            }
+            function close() {
+                video.pause(); modal.classList.remove('open'); document.body.style.overflow = ''; openBtn.focus();
+            }
+            openBtn.addEventListener('click', function () {
+                modal.classList.add('open'); document.body.style.overflow = 'hidden';
+                document.getElementById('guideClose').focus(); pick(now || 'short');
+            });
+            tabs.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.guide); }); });
+            jump.addEventListener('click', function (e) {
+                const b = e.target.closest('[data-t]'); if (!b) return;
+                const go = function () { video.currentTime = Number(b.dataset.t); play(); };
+                if (video.readyState > 0) go(); else { video.addEventListener('loadedmetadata', go, { once: true }); play(); }
+            });
+            modal.querySelector('.guide-store').addEventListener('click', function () { video.pause(); });
+            document.getElementById('guideClose').addEventListener('click', close);
+            modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) close(); });
+        })();
 
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
