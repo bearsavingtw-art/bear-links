@@ -2,6 +2,40 @@
   "_說明": "教學與新功能清單。新增一筆放在 items 最前面（新手教學依清單順序推給新用戶，先後有意義就照想看的順序排）；type 只能是 tutorial（新手教學）或 feature（新功能）；video／poster 可省略（只放文字）；chapters 的 t 是秒數。id 一旦發布就不要改（用來記錄看過沒）。 首頁小卡用 card（短標題）與 cardSub（一句話），沒填就用 title。 images 是圖片教學（直式 9:16，左右滑）。",
   "items": [
     {
+      "id": "feature-1-5-2026-12",
+      "type": "feature",
+      "date": "2026-12-31",
+      "title": "1.5 新功能：旅遊、幣別、風格",
+      "desc": "iPhone App 更新到 1.5 就能用。都是 Pro 功能，1/15 前可以免費試用。",
+      "duration": "1:02",
+      "video": "media/feature-1-5.mp4",
+      "poster": "media/feature-1-5.jpg",
+      "chapters": [
+        {
+          "t": 2.6,
+          "label": "① 旅遊記帳"
+        },
+        {
+          "t": 12.2,
+          "label": "② 旅行中這樣記"
+        },
+        {
+          "t": 25.1,
+          "label": "③ 換一種錢來看"
+        },
+        {
+          "t": 36.5,
+          "label": "④ 整本帳換幣別"
+        },
+        {
+          "t": 47.4,
+          "label": "⑤ 換一套風格"
+        }
+      ],
+      "card": "1.5 新功能",
+      "cardSub": "旅遊記帳、海外幣別、換風格"
+    },
+    {
       "id": "feature-pro-2026-12",
       "type": "feature",
       "date": "2026-12-23",
