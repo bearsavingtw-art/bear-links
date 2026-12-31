@@ -1151,7 +1151,7 @@
         </div>
 
         <div class="card">
-            <div class="card-title">本期共同帳戶總覽</div>
+            <div class="card-title">本期共同帳戶總覽 <small id="shared-page-range" style="font-weight:500; color:var(--text-secondary);"></small></div>
             <div class="soft-note" id="shared-page-summary-text">先把共同生活的錢放進共同帳戶，再從共同帳戶支出，會比每次都算誰欠誰輕鬆很多。</div>
             <div class="shared-budget-grid">
                 <div class="shared-budget-box">
@@ -1198,6 +1198,7 @@
             <div class="card-title">共同帳戶設定</div>
             <div class="form-group"><label for="shared-page-partner-name">對方名稱</label><input type="text" id="shared-page-partner-name" placeholder="例如：另一半"></div>
             <div class="form-group"><label for="shared-page-monthly-budget">每月共同總預算</label><input type="number" step="any" min="0" id="shared-page-monthly-budget" placeholder="例如：12000" inputmode="decimal"></div>
+            <div class="form-group"><label for="shared-page-cycle-start">每個月從幾號開始算</label><select id="shared-page-cycle-start"></select></div>
             <div class="form-group">
                 <label>分攤方式</label>
                 <select id="shared-page-split-mode" onchange="toggleSharedRatioGroup()">
@@ -1890,7 +1891,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.22-1';
+        const APP_VERSION = 'v2026.12.31-1';
 
         function isStandaloneDisplayMode() {
             try {
@@ -4681,6 +4682,14 @@ function compareLocalAndCloud(cloudRow) {
         }
 
         
+        // 共同帳戶可以有自己的起始日；沒設就跟我的帳戶一樣
+        function getSharedCycleStart() { const n = Math.round(Number((sharedBudgetSettings || {}).cycleStart)); return n >= 1 && n <= 31 ? n : (Number(sysSettings.cycleStart) || 1); }
+        function getSharedCycle(d) { return getCycleBoundary(d || dashboardViewDate, getSharedCycleStart()); }
+        function fillSharedCycleStart() {
+            const el = document.getElementById('shared-page-cycle-start'); if (!el) return;
+            el.innerHTML = `<option value="0">跟我的帳戶一樣（${Number(sysSettings.cycleStart) || 1} 號）</option>` + Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1} 號</option>`).join('');
+            el.value = String(Math.round(Number(sharedBudgetSettings.cycleStart)) || 0);
+        }
         function normalizeSharedBudgetSettings() {
             if (!sharedBudgetSettings || typeof sharedBudgetSettings !== 'object') sharedBudgetSettings = {};
             sharedBudgetSettings.enabled = !!sharedBudgetSettings.enabled;
@@ -4754,6 +4763,7 @@ function compareLocalAndCloud(cloudRow) {
             const ratioEl = document.getElementById('shared-page-my-ratio');
             if (partnerEl) partnerEl.value = sharedBudgetSettings.partnerName || '另一半';
             if (budgetEl) budgetEl.value = sharedBudgetSettings.monthlyBudget || '';
+            fillSharedCycleStart();
             if (splitEl) splitEl.value = sharedBudgetSettings.splitMode || 'half';
             if (ratioEl) ratioEl.value = sharedBudgetSettings.myRatio ?? 50;
             toggleSharedRatioGroup();
@@ -4778,6 +4788,9 @@ function compareLocalAndCloud(cloudRow) {
             sharedBudgetSettings.enabled = true;
             sharedBudgetSettings.partnerName = document.getElementById('shared-page-partner-name')?.value?.trim() || '另一半';
             sharedBudgetSettings.monthlyBudget = parseFloat(document.getElementById('shared-page-monthly-budget')?.value) || 0;
+            const startEl = document.getElementById('shared-page-cycle-start');
+            if (startEl && startEl.options.length) sharedBudgetSettings.cycleStart = Number(startEl.value) || 0;
+            dashboardViewDate = new Date();
             sharedBudgetSettings.splitMode = document.getElementById('shared-page-split-mode')?.value || 'half';
             let ratio = parseFloat(document.getElementById('shared-page-my-ratio')?.value);
             if (sharedBudgetSettings.splitMode === 'half' || isNaN(ratio)) ratio = 50;
@@ -5184,7 +5197,9 @@ function saveSharedTransaction() {
 
         function renderSharedAccountPage() {
             normalizeSharedBudgetSettings();
-            const currentCycle = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart);
+            const currentCycle = getSharedCycle();
+            const rangeEl = document.getElementById('shared-page-range'), md = d => `${d.getMonth() + 1}/${d.getDate()}`;
+            if (rangeEl) rangeEl.innerText = `${md(currentCycle.start)}–${md(currentCycle.end)}`;
             const cycleTx = transactions.filter(t => { const d = new Date(t.date); d.setHours(0,0,0,0); return d >= currentCycle.start && d <= currentCycle.end; });
             const summary = getSharedBudgetSummary(cycleTx);
             const depositSummary = getSharedDepositSummary(currentCycle);
@@ -5267,7 +5282,7 @@ function getSharedBudgetSummary(cycleTx) {
         }
 
         function renderSharedBudgetModal() {
-            const currentCycle = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart);
+            const currentCycle = getSharedCycle();
             const cycleTx = transactions.filter(t => { const d = new Date(t.date); d.setHours(0,0,0,0); return d >= currentCycle.start && d <= currentCycle.end; });
             const summary = getSharedBudgetSummary(cycleTx);
             const summaryEl = document.getElementById('shared-budget-modal-summary');
@@ -8776,7 +8791,7 @@ function exportToExcel() {
 
             const allTx = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
             allTx.forEach(t => {
-                const cycleInfo = getCycleBoundary(new Date(t.date), sysSettings.cycleStart);
+                const cycleInfo = getCycleBoundary(new Date(t.date), t.sharedMeta && t.sharedMeta.enabled ? getSharedCycleStart() : sysSettings.cycleStart);
                 const typeLabel = t.type === 'income' ? '收入' : (t.type === 'save' ? '存入預備金' : '支出');
                 csvRows.push([
                     "記帳明細",
