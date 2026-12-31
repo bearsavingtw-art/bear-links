@@ -1891,7 +1891,7 @@
             list.splice(index, 1); persistIncomeCats(list);
             renderIncomeCatSettings(); updateSubCategories();
         }
-        const APP_VERSION = 'v2026.12.31-1';
+        const APP_VERSION = 'v2026.12.31-2';
 
         function isStandaloneDisplayMode() {
             try {
@@ -2129,6 +2129,7 @@
             }
         }
 
+        function dxDay(v) { return new Date(typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? v + 'T00:00:00' : v); }
         function getSmartDate(year, month, targetDay) { const lastDayOfMonth = new Date(year, month + 1, 0).getDate(); const actualDay = Math.min(targetDay, lastDayOfMonth); return new Date(year, month, actualDay); }
         function getCycleBoundary(dateObj, startDay) { let year = dateObj.getFullYear(); let month = dateObj.getMonth(); let cycleStartDate, cycleEndDate, labelStr; if (startDay === 1) { cycleStartDate = new Date(year, month, 1); cycleEndDate = new Date(year, month + 1, 0); labelStr = `${year}年 ${month + 1}月`; } else { const thisMonthStart = getSmartDate(year, month, startDay); const lastMonthStart = getSmartDate(year, month - 1, startDay); if (dateObj >= thisMonthStart) { cycleStartDate = thisMonthStart; cycleEndDate = new Date(getSmartDate(year, month + 1, startDay).getTime() - 86400000); labelStr = `${month + 1}月帳期`; } else { cycleStartDate = lastMonthStart; cycleEndDate = new Date(thisMonthStart.getTime() - 86400000); let labelMonth = month === 0 ? 12 : month; labelStr = `${labelMonth}月帳期`; } } return { start: cycleStartDate, end: cycleEndDate, label: labelStr, isDefault: (startDay === 1) }; }
         function changeDashboardMonth(offset) { dashboardViewDate.setMonth(dashboardViewDate.getMonth() + offset); renderDashboard(); }
@@ -2199,7 +2200,7 @@
         function getEditableBudgetState(dateObj = dashboardViewDate) {
             const cycle = getCycleBoundary(dateObj, sysSettings.cycleStart);
             const cycleTx = transactions.filter(t => {
-                const txDate = new Date(t.date);
+                const txDate = dxDay(t.date);
                 return txDate >= cycle.start && txDate <= cycle.end;
             });
             const key = getCycleConfigKey(dateObj);
@@ -2274,7 +2275,7 @@
             const cycle = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart);
             let changed = 0;
             transactions.forEach(t => {
-                const tDate = new Date(t.date);
+                const tDate = dxDay(t.date);
                 tDate.setHours(0,0,0,0);
                 const reserve = mainCat === '預存支出' && t.mainCategory === mainCat && !(t.sharedMeta && t.sharedMeta.enabled);
                 if (t.category === oldName && (reserve || (t.type === 'expense' && t.mainCategory === mainCat && tDate >= cycle.start && tDate <= cycle.end))) {
@@ -4054,7 +4055,7 @@ function compareLocalAndCloud(cloudRow) {
 
         function openAddPage() { resetForm(); switchPage('add'); switchEntryMode('single'); applyMainPaymentDefaults(); renderRecentCombos(); }
         function resetForm() { editingId = null; document.getElementById('add-page-title').innerText = '先幫這筆錢留位置'; document.getElementById('save-btn').innerHTML = '先幫這筆錢留位置 <i class="fas fa-check"></i>'; saveBtnOriginalHtml = document.getElementById('save-btn').innerHTML; showSaveFeedback(''); document.getElementById('add-page-helper').innerText = '記一筆就好，其他空白可以晚點補。'; document.getElementById('cancel-edit-btn').classList.add('hidden'); document.getElementById('input-date').value = getTodayLocalDateString(); document.getElementById('input-main-category').value = '支出-變動'; updateSubCategories(); document.getElementById('input-amount').value = ''; document.getElementById('input-note').value = ''; document.getElementById('input-transfer-label').value = ''; switchEntryMode('single'); document.getElementById('multi-entry-wrap').classList.remove('hidden'); initExtraEntryArea(); applyMainPaymentDefaults(); updateSharedExpenseVisibility(); renderRecentCombos(); }
-        function sortTransactions() { transactions.sort((a, b) => { const dateDiff = new Date(b.date) - new Date(a.date); if (dateDiff !== 0) return dateDiff; return b.id - a.id; }); }
+        function sortTransactions() { transactions.sort((a, b) => { const dateDiff = dxDay(b.date) - dxDay(a.date); if (dateDiff !== 0) return dateDiff; return b.id - a.id; }); }
 
 
         function switchEntryMode(mode) {
@@ -4480,7 +4481,7 @@ function compareLocalAndCloud(cloudRow) {
         function getRecentEntryCombos(limit = 5) {
             const comboMap = new Map();
             const sortedTx = [...transactions].sort((a, b) => {
-                const dateDiff = new Date(b.date) - new Date(a.date);
+                const dateDiff = dxDay(b.date) - dxDay(a.date);
                 if (dateDiff !== 0) return dateDiff;
                 return (Number(b.id) || 0) - (Number(a.id) || 0);
             });
@@ -4503,7 +4504,7 @@ function compareLocalAndCloud(cloudRow) {
                 const existing = comboMap.get(key);
                 existing.count += 1;
                 const existingTime = new Date(existing.lastUsed || '2000-01-01').getTime();
-                const currentTime = new Date(tx.date || '2000-01-01').getTime();
+                const currentTime = dxDay(tx.date || '2000-01-01').getTime();
                 if (currentTime >= existingTime) {
                     existing.lastUsed = tx.date || existing.lastUsed;
                     existing.fundingCardId = tx.fundingCardId || existing.fundingCardId || '';
@@ -4815,7 +4816,7 @@ function compareLocalAndCloud(cloudRow) {
         
         function getSharedDepositSummary(currentCycle) {
             const depositsInCycle = sharedDeposits.filter(d => {
-                const dt = new Date(d.date);
+                const dt = dxDay(d.date);
                 dt.setHours(0,0,0,0);
                 return dt >= currentCycle.start && dt <= currentCycle.end;
             });
@@ -4845,7 +4846,7 @@ function compareLocalAndCloud(cloudRow) {
                 note
             });
 
-            sharedDeposits.sort((a, b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
+            sharedDeposits.sort((a, b) => dxDay(b.date) - dxDay(a.date) || b.id - a.id);
             localStorage.setItem('bear_shared_deposits', JSON.stringify(sharedDeposits));
             localStorage.setItem('bear_shared_budget_settings', JSON.stringify(sharedBudgetSettings));
             writeAutoBackup('shared-deposit');
@@ -4924,7 +4925,7 @@ function compareLocalAndCloud(cloudRow) {
             const index = sharedDeposits.findIndex(d => String(d.id) === String(id));
             if (index === -1) return;
             sharedDeposits[index].amount = amount;
-            sharedDeposits.sort((a, b) => new Date(b.date) - new Date(a.date) || b.id - a.id);
+            sharedDeposits.sort((a, b) => dxDay(b.date) - dxDay(a.date) || b.id - a.id);
             localStorage.setItem('bear_shared_deposits', JSON.stringify(sharedDeposits));
             writeAutoBackup('inline-edit-shared-deposit-amount');
             sharedInlineEditingDepositId = null;
@@ -5200,7 +5201,7 @@ function saveSharedTransaction() {
             const currentCycle = getSharedCycle();
             const rangeEl = document.getElementById('shared-page-range'), md = d => `${d.getMonth() + 1}/${d.getDate()}`;
             if (rangeEl) rangeEl.innerText = `${md(currentCycle.start)}–${md(currentCycle.end)}`;
-            const cycleTx = transactions.filter(t => { const d = new Date(t.date); d.setHours(0,0,0,0); return d >= currentCycle.start && d <= currentCycle.end; });
+            const cycleTx = transactions.filter(t => { const d = dxDay(t.date); d.setHours(0,0,0,0); return d >= currentCycle.start && d <= currentCycle.end; });
             const summary = getSharedBudgetSummary(cycleTx);
             const depositSummary = getSharedDepositSummary(currentCycle);
             const accountBalance = depositSummary.total - summary.total;
@@ -5244,7 +5245,7 @@ function saveSharedTransaction() {
                 listEl.innerHTML = '<div style="text-align:center; padding:18px 10px; color:#999; font-size:0.85rem;">本期還沒有共同帳戶紀錄。</div>';
             } else {
                 let html = '<ul class="tx-list">';
-                summary.sharedTx.sort((a,b)=> new Date(b.date)-new Date(a.date) || b.id-a.id).forEach(t => {
+                summary.sharedTx.sort((a,b)=> dxDay(b.date)-dxDay(a.date) || b.id-a.id).forEach(t => {
                     const labelText = t.sharedMeta?.label || '共同支出';
                     if (String(sharedInlineEditingTxId) === String(t.id)) {
                         html += buildInlineSharedEditHtml(t);
@@ -5283,7 +5284,7 @@ function getSharedBudgetSummary(cycleTx) {
 
         function renderSharedBudgetModal() {
             const currentCycle = getSharedCycle();
-            const cycleTx = transactions.filter(t => { const d = new Date(t.date); d.setHours(0,0,0,0); return d >= currentCycle.start && d <= currentCycle.end; });
+            const cycleTx = transactions.filter(t => { const d = dxDay(t.date); d.setHours(0,0,0,0); return d >= currentCycle.start && d <= currentCycle.end; });
             const summary = getSharedBudgetSummary(cycleTx);
             const summaryEl = document.getElementById('shared-budget-modal-summary');
             const listEl = document.getElementById('shared-budget-modal-list');
@@ -5294,7 +5295,7 @@ function getSharedBudgetSummary(cycleTx) {
                 return;
             }
             let html = '<ul class="tx-list">';
-            summary.sharedTx.sort((a,b)=> new Date(b.date)-new Date(a.date) || b.id-a.id).forEach(t => {
+            summary.sharedTx.sort((a,b)=> dxDay(b.date)-dxDay(a.date) || b.id-a.id).forEach(t => {
                 const payerText = (t.sharedMeta?.payer || 'me') === 'me' ? '我先付' : `${sharedBudgetSettings.partnerName || '對方'}先付`;
                 const labelText = t.sharedMeta?.label ? `・${t.sharedMeta.label}` : '';
                 html += `<li class="tx-item"><div class="tx-info"><span class="tx-cat">🤝 ${t.category}${labelText}</span><span class="tx-date">${t.date} ・ ${payerText}</span></div><div class="tx-amount amount-exp">-$${formatMoney(t.amount)}</div></li>`;
@@ -5663,7 +5664,7 @@ function getSharedBudgetSummary(cycleTx) {
         function getPaymentAnalysisCycleTransactions() {
             const currentCycle = getCycleBoundary(dashboardViewDate || new Date(), sysSettings.cycleStart);
             return transactions.filter(t => {
-                const d = new Date(t.date); d.setHours(0,0,0,0);
+                const d = dxDay(t.date); d.setHours(0,0,0,0);
                 return d >= currentCycle.start && d <= currentCycle.end && t.type === 'expense' && !(t.sharedMeta && t.sharedMeta.enabled);
             });
         }
@@ -5698,7 +5699,7 @@ function getSharedBudgetSummary(cycleTx) {
 
             const detailTx = cycleTx
                 .filter(tx => (tx.method === 'other' ? 'transfer' : (tx.method || 'cash')) === paymentMethodDetailFilter)
-                .sort((a,b) => new Date(b.date) - new Date(a.date) || (b.id || 0) - (a.id || 0));
+                .sort((a,b) => dxDay(b.date) - dxDay(a.date) || (b.id || 0) - (a.id || 0));
 
             chipEl.innerHTML = `<i class="fas fa-filter"></i> 目前查看：${getPaymentMethodLabel(paymentMethodDetailFilter)}`;
             clearBtn.classList.remove('hidden');
@@ -6066,7 +6067,7 @@ function getSharedBudgetSummary(cycleTx) {
             const byMonth = Array(12).fill(0); let others = 0;
             transactions.forEach(t => {
                 if (t.type !== 'save' || t.category !== env) return;
-                const d = new Date(t.date), amount = Number(t.amount) || 0;
+                const d = dxDay(t.date), amount = Number(t.amount) || 0;
                 const y = Math.min(d.getFullYear(), Number(getTxCycleMonthKey(t).slice(0, 4)) || d.getFullYear());
                 if (y === year) byMonth[d.getMonth()] += amount; else others += amount;
             });
@@ -6271,7 +6272,7 @@ function getSharedBudgetSummary(cycleTx) {
             const selectedCycleKey = getCycleConfigKey(dashboardViewDate);
             const hasSavedCycleConfig = !!budgetCycleConfigs[selectedCycleKey];
             const cycleTx = transactions.filter(t => {
-                const txDate = new Date(t.date);
+                const txDate = dxDay(t.date);
                 return txDate >= selectedCycle.start && txDate <= selectedCycle.end;
             });
             const budgetState = getBudgetStateForDate(dashboardViewDate, cycleTx);
@@ -6516,7 +6517,7 @@ function getSharedBudgetSummary(cycleTx) {
         function getCurrentDashboardCycleIncomeTx() {
             const currentCycle = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart);
             return transactions.filter(t => {
-                const tDate = new Date(t.date);
+                const tDate = dxDay(t.date);
                 tDate.setHours(0,0,0,0);
                 return t.type === 'income' && tDate >= currentCycle.start && tDate <= currentCycle.end;
             });
@@ -6550,7 +6551,7 @@ function getSharedBudgetSummary(cycleTx) {
                 : `${currentCycle.label}（${currentCycle.start.getMonth()+1}/${currentCycle.start.getDate()} - ${currentCycle.end.getMonth()+1}/${currentCycle.end.getDate()}）`;
 
             const incomeTx = getCurrentDashboardCycleIncomeTx().sort((a, b) => {
-                const dateDiff = new Date(b.date) - new Date(a.date);
+                const dateDiff = dxDay(b.date) - dxDay(a.date);
                 if (dateDiff !== 0) return dateDiff;
                 return b.id - a.id;
             });
@@ -6624,7 +6625,7 @@ function renderDashboard() {
             const listTitle = document.getElementById('recent-list-title'); const clearBtn = document.getElementById('clear-filter-btn');
             if (currentChartFilter) { listTitle.innerHTML = `<i class="fas fa-filter"></i> ${currentChartFilter} 明細`; clearBtn.classList.remove('hidden'); } else { listTitle.innerHTML = `${prefix}紀錄明細`; clearBtn.classList.add('hidden'); }
 
-            const cycleTx = transactions.filter(t => { const tDate = new Date(t.date); tDate.setHours(0,0,0,0); return tDate >= currentCycle.start && tDate <= currentCycle.end; });
+            const cycleTx = transactions.filter(t => { const tDate = dxDay(t.date); tDate.setHours(0,0,0,0); return tDate >= currentCycle.start && tDate <= currentCycle.end; });
             let totalInc = 0, totalExp = 0; let mainExp = { '固定支出': 0, '變動支出': 0, '預存支出': 0 }; let envExp = {}; let masterSpent = { '固定支出': 0, '變動支出': 0, '預存支出': 0 };
 
             let manualSavesInCycle = {}; 
@@ -6765,7 +6766,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
                 const currentCycle = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart);
                 const cycleMonthIndex = currentCycle.start.getMonth();
                 const budgetState = getBudgetStateForDate(dashboardViewDate, transactions.filter(t => {
-                    const tDate = new Date(t.date);
+                    const tDate = dxDay(t.date);
                     tDate.setHours(0,0,0,0);
                     return tDate >= currentCycle.start && tDate <= currentCycle.end;
                 }));
@@ -6776,7 +6777,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
                     const rows = targets.map(env => {
                         const lockedRow = lockedRows.find(row => row.env === env) || { amount: 0, planned: 0, dashboardSaved: 0, otherManualSaved: 0 };
                         const spent = transactions.filter(t => t.type === 'expense' && t.mainCategory === '預存支出' && t.category === env && (() => {
-                            const d = new Date(t.date); d.setHours(0,0,0,0); return d >= currentCycle.start && d <= currentCycle.end;
+                            const d = dxDay(t.date); d.setHours(0,0,0,0); return d >= currentCycle.start && d <= currentCycle.end;
                         })()).reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
                         return { env, planned: lockedRow.amount, spent, rawPlanned: lockedRow.planned, dashboardSaved: lockedRow.dashboardSaved, otherManualSaved: lockedRow.otherManualSaved };
                     }).filter(row => row.planned > 0 || row.spent > 0);
@@ -7013,7 +7014,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
                 const seed = new Date(`${cycleConfigKey}T00:00:00`);
                 const cycle = getCycleBoundary(seed, sysSettings.cycleStart);
                 const cycleTx = transactions.filter(t => {
-                    const txDate = new Date(t.date);
+                    const txDate = dxDay(t.date);
                     return txDate >= cycle.start && txDate <= cycle.end;
                 });
                 budgetCycleConfigs[cycleConfigKey] = buildBudgetCycleSnapshotFromState(getBudgetStateForDate(seed, cycleTx));
@@ -7050,7 +7051,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
                 return {
                     kind: 'dashboard-save',
                     batchId: `legacy-${tx.id}`,
-                    monthIndex: new Date(tx.date).getMonth(),
+                    monthIndex: dxDay(tx.date).getMonth(),
                     monthKey,
                     cycleConfigKey: getDashboardSaveCycleConfigKeyByMonthKey(monthKey),
                     createdAt: tx.date
@@ -7090,7 +7091,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
             const cycleTx = transactions.filter(t => {
                 const txCycleMonth = getTxCycleMonthKey(t);
                 if ((t.type === 'save' || t.mainCategory === '預存支出') && txCycleMonth) return txCycleMonth === cycleMonthKey;
-                const tDate = new Date(t.date);
+                const tDate = dxDay(t.date);
                 tDate.setHours(0,0,0,0);
                 return tDate >= currentCycle.start && tDate <= currentCycle.end;
             });
@@ -7133,7 +7134,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
             const cycleTx = transactions.filter(t => {
                 const txCycleMonth = getTxCycleMonthKey(t);
                 if ((t.type === 'save' || t.mainCategory === '預存支出') && txCycleMonth) return txCycleMonth === cycleMonthKey;
-                const tDate = new Date(t.date);
+                const tDate = dxDay(t.date);
                 tDate.setHours(0,0,0,0);
                 return tDate >= currentCycle.start && tDate <= currentCycle.end;
             });
@@ -7593,7 +7594,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
 
             if (!filterCategory) {
                 dataToShow = [...dataToShow].sort((a, b) => {
-                    const dateDiff = new Date(b.date) - new Date(a.date);
+                    const dateDiff = dxDay(b.date) - dxDay(a.date);
                     if (dateDiff !== 0) return dateDiff;
                     return (Number(b.id) || 0) - (Number(a.id) || 0);
                 });
@@ -7942,7 +7943,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
             }
 
             const sortedTx = [...transactions].sort((a, b) => {
-                const dateDiff = new Date(b.date) - new Date(a.date);
+                const dateDiff = dxDay(b.date) - dxDay(a.date);
                 if (dateDiff !== 0) return dateDiff;
                 return (Number(b.id) || 0) - (Number(a.id) || 0);
             });
@@ -7996,7 +7997,7 @@ function renderBudgetBars(envExp, masterSpent, cycleTx = []) {
             const currentCycle = getCycleBoundary(dashboardViewDate, sysSettings.cycleStart); document.getElementById('review-cycle-title').innerText = `${currentCycle.label} 診斷`;
             let mainBudgets = { '固定支出': 0, '變動支出': 0, '預存支出': 0 }; 
             ['固定支出', '變動支出', '預存支出'].forEach(mainCat => { if(userEnvelopes[mainCat].length === 0) { mainBudgets[mainCat] = masterBudgets[mainCat] || 0; } else { userEnvelopes[mainCat].forEach(env => { mainBudgets[mainCat] += (budgets[env] || 0); }); } });
-            const cycleTx = transactions.filter(t => { const tDate = new Date(t.date); tDate.setHours(0,0,0,0); return tDate >= currentCycle.start && tDate <= currentCycle.end; });
+            const cycleTx = transactions.filter(t => { const tDate = dxDay(t.date); tDate.setHours(0,0,0,0); return tDate >= currentCycle.start && tDate <= currentCycle.end; });
             let mainActuals = { '固定支出': 0, '變動支出': 0, '預存支出': 0 }; let totalIncome = 0; let totalExp = 0;
             cycleTx.forEach(t => { if (t.type === 'income') { totalIncome += t.amount; } else if (t.type === 'expense' && !(t.sharedMeta && t.sharedMeta.enabled)) { totalExp += t.amount; if (mainActuals[t.mainCategory] !== undefined) mainActuals[t.mainCategory] += t.amount; } });
 
@@ -8652,7 +8653,7 @@ function deleteDebt() { if(editingDebtId !== null && confirm('確定要刪除這
         // [NEW] Excel 報表匯出功能 (V5.1 Smart Export)
         
 function exportToExcel() {
-            const allTx = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const allTx = [...transactions].sort((a, b) => dxDay(b.date) - dxDay(a.date));
             // 照設定的發薪日分期：每期的第一天當代號
             const payDay = Number(sysSettings.cycleStart) || 1, dayText = d => `${d.getMonth() + 1}/${d.getDate()}`;
             const periodOf = t => getCycleBoundary(new Date(t.date + 'T00:00:00'), payDay);
@@ -8789,9 +8790,9 @@ function exportToExcel() {
             let csvRows = [];
             csvRows.push(["資料類型","月份","帳期","日期","收支類型","主分類","子分類","金額","備註","支付方式","其他欄位"].map(safe).join(","));
 
-            const allTx = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const allTx = [...transactions].sort((a, b) => dxDay(b.date) - dxDay(a.date));
             allTx.forEach(t => {
-                const cycleInfo = getCycleBoundary(new Date(t.date), t.sharedMeta && t.sharedMeta.enabled ? getSharedCycleStart() : sysSettings.cycleStart);
+                const cycleInfo = getCycleBoundary(dxDay(t.date), t.sharedMeta && t.sharedMeta.enabled ? getSharedCycleStart() : sysSettings.cycleStart);
                 const typeLabel = t.type === 'income' ? '收入' : (t.type === 'save' ? '存入預備金' : '支出');
                 csvRows.push([
                     "記帳明細",
@@ -9239,7 +9240,7 @@ const dxJs = s => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/'/g
 // ---------- 共用：算一期的數字 ----------
 function dxStats(dateObj) {
     const cycle = getCycleBoundary(dateObj, sysSettings.cycleStart);
-    const tx = transactions.filter(t => { const d = new Date(t.date); d.setHours(0, 0, 0, 0); return d >= cycle.start && d <= cycle.end; });
+    const tx = transactions.filter(t => { const d = dxDay(t.date); d.setHours(0, 0, 0, 0); return d >= cycle.start && d <= cycle.end; });
     let income = 0, expense = 0, save = 0, card = 0, temp = 0;
     const impulse = { total: 0, n: 0, byDay: {} };
     const cats = {}, mainSpent = { '固定支出': 0, '變動支出': 0 }, nw = { need: 0, want: 0, none: 0 };
@@ -9259,7 +9260,7 @@ function dxStats(dateObj) {
             if (!cats[k].last || t.date > cats[k].last) { cats[k].last = t.date; cats[k].lastAmt = a; }
             if (t.needWant === 'need') nw.need += a; else if (t.needWant === 'want') nw.want += a; else nw.none += a;
             if (t.temporary) { temp += a; cats[k].temp = (cats[k].temp || 0) + a; }
-            if (t.impulse) { impulse.total += a; impulse.n++; const wd = new Date(t.date).getDay(); impulse.byDay[wd] = (impulse.byDay[wd] || 0) + a; }
+            if (t.impulse) { impulse.total += a; impulse.n++; const wd = dxDay(t.date).getDay(); impulse.byDay[wd] = (impulse.byDay[wd] || 0) + a; }
         }
     });
     let st = { envelopes: userEnvelopes, budgets: budgets, masterBudgets: masterBudgets };
@@ -9286,7 +9287,7 @@ function dxTimeStatus(cycle) {
     if (cycle.start.getTime() > now.start.getTime()) return 'future';
     return 'current';
 }
-function dxMd(dateStr) { const d = new Date(dateStr); return `${d.getMonth() + 1}/${d.getDate()}`; }
+function dxMd(dateStr) { const d = dxDay(dateStr); return `${d.getMonth() + 1}/${d.getDate()}`; }
 
 
 function dxScrollTo(el) {
@@ -10176,7 +10177,7 @@ function dxBwSave() {
 
   function cycleStats(dateObj) {
     const cyc = getCycleBoundary(dateObj, sysSettings.cycleStart);
-    const tx = transactions.filter(t => { const d = new Date(t.date); return d >= cyc.start && d <= cyc.end && !(t.sharedMeta && t.sharedMeta.enabled); });
+    const tx = transactions.filter(t => { const d = dxDay(t.date); return d >= cyc.start && d <= cyc.end && !(t.sharedMeta && t.sharedMeta.enabled); });
     const st = getBudgetStateForDate(dateObj, tx) || {};
     const budgetsMap = st.budgets || {};
     const cats = {};
