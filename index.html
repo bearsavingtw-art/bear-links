@@ -1264,7 +1264,7 @@
                 play();
             }
             function close() {
-                video.pause(); modal.classList.remove('open'); document.body.style.overflow = ''; openBtn.focus();
+                video.pause(); modal.classList.remove('open'); document.body.style.overflow = ''; openBtn.focus({ preventScroll: true });
             }
             openBtn.addEventListener('click', function () {
                 modal.classList.add('open'); document.body.style.overflow = 'hidden';
