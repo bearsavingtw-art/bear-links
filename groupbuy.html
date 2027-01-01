@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bear 嚴選團購排程</title>
+    <meta name="description" content="Bear 嚴選團購：正在開團、即將開團的時間都記在這一頁，正在開團的可以直接點進去。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bearsavingtw-art.github.io/bear-links/groupbuy.html">
+    <meta property="og:title" content="Bear 嚴選團購排程">
+    <meta property="og:description" content="正在開團、即將開團的時間都記在這一頁。">
+    <meta property="og:image" content="https://bearsavingtw-art.github.io/bear-links/logo.png">
+    <link rel="icon" href="favicon.png" type="image/png">
+    <meta name="theme-color" content="#ECF6EA">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        @font-face { font-family: Hand; src: url("fonts/groupbuy-hand.woff2") format("woff2"); font-display: swap; }
+        * { box-sizing: border-box; margin: 0; }
+        body { background: #ECF6EA; color: #2A2118; font-family: 'Noto Sans TC', sans-serif; line-height: 1.5; padding: 18px 14px 32px 22px; }
+        .book { position: relative; max-width: 480px; min-height: calc(100vh - 50px); margin: 0 auto; border: 3px solid #2A2118; border-radius: 22px; box-shadow: 5px 6px 0 #2a211826; padding-bottom: 32px; overflow: visible;
+            background: repeating-linear-gradient(#fff 0 31px, #DDEDFB 31px 32px); }
+        .rings { position: absolute; left: -12px; top: 128px; bottom: 28px; width: 24px; background: repeating-linear-gradient(#2A2118 0 4px, transparent 4px 52px); border-radius: 2px; pointer-events: none; }
+        header { background: #FFE800; border-bottom: 3px solid #2A2118; border-radius: 18px 18px 0 0; padding: 18px 20px 16px 30px; }
+        header p { font-family: Hand, sans-serif; font-size: 1.15rem; color: #7A1F38; }
+        h1 { font-family: Hand, sans-serif; font-weight: 400; font-size: 2.3rem; line-height: 1.2; }
+        section { padding: 24px 16px 0 30px; }
+        h2 { display: inline-block; font-family: Hand, sans-serif; font-weight: 400; font-size: 1.45rem; line-height: 1.3; padding: 0 6px; margin-bottom: 12px; background: #fff linear-gradient(#FFDCE8, #FFDCE8) 0 92%/100% 40% no-repeat; }
+        .item { display: block; background: #fff; border: 2.5px solid #2A2118; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; color: inherit; text-decoration: none; }
+        .item b { display: block; font-size: 1.15rem; font-weight: 900; overflow-wrap: anywhere; }
+        .item .note { color: #5E5140; font-size: .95rem; }
+        .item .when { font-weight: 700; color: #7A1F38; font-size: .98rem; }
+        .item .left { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #FFE800; color: #2A2118; font-size: .88rem; }
+        .item .go { display: block; margin-top: 12px; padding: 11px; border-radius: 12px; background: #D12F5B; color: #fff; text-align: center; font-weight: 700; }
+        a.item { box-shadow: 4px 5px 0 #2a211826; }
+        a.item:active { transform: translate(2px, 2px); box-shadow: none; }
+        a.item:focus-visible { outline: 3px solid #7389B0; outline-offset: 3px; }
+        .done .item { border-color: #b9b1a6; color: #6b6258; padding: 10px 16px; }
+        .done .item b { font-weight: 700; font-size: 1rem; }
+        .done .item .when { color: #6b6258; font-weight: 500; }
+        .empty { background: #fff; border: 2.5px dashed #b9b1a6; border-radius: 16px; padding: 16px; color: #5E5140; }
+    </style>
+</head>
+<body>
+<main class="book">
+    <div class="rings" aria-hidden="true"></div>
+    <header><p>Bear 嚴選</p><h1>團購排程</h1></header>
+    <section><h2>正在開團</h2><div id="now"></div></section>
+    <section id="soonBox"><h2>即將開團</h2><div id="soon"></div></section>
+    <section class="done" id="doneBox"><h2>已結束</h2><div id="done"></div></section>
+</main>
+<script>
+    // 資料檔每次都抓最新的，改完重新整理就看得到
+    const s = document.createElement('script');
+    s.src = 'groupbuy-data.js?t=' + Date.now();
+    s.onload = render; s.onerror = function () { window.GROUP_BUYS = []; render(); };
+    document.body.appendChild(s);
+
+    function when(t) { return t ? new Date(t.replace(' ', 'T') + (t.length === 10 ? 'T00:00' : '') + ':00+08:00') : null; }
+    function show(t) {
+        const p = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', weekday: 'narrow', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t)
+            .reduce(function (o, x) { o[x.type] = x.value; return o; }, {});
+        return p.month + '/' + p.day + '（' + p.weekday + '）' + p.hour + ':' + p.minute;
+    }
+    function day(t) { return Math.floor((t.getTime() + 8 * 36e5) / 864e5); }
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+    function render() {
+        const now = new Date(), box = { now: [], soon: [], done: [] };
+        (window.GROUP_BUYS || []).forEach(function (g) {
+            const a = when(g.start), b = when(g.end);
+            const k = b && now > b ? 'done' : (a ? now >= a : !g.soon) ? 'now' : 'soon';
+            box[k].push({ g: g, a: a, b: b });
+        });
+        const far = 9e15, t = function (d) { return d ? d.getTime() : far; };
+        box.now.sort(function (x, y) { return t(x.b) - t(y.b); });
+        box.soon.sort(function (x, y) { return t(x.a) - t(y.a); });
+        box.done.sort(function (x, y) { return t(y.b) - t(x.b); });
+        Object.keys(box).forEach(function (k) {
+            const into = document.getElementById(k); into.textContent = '';
+            box[k].forEach(function (x) {
+                const link = k === 'now' && /^https:\/\//.test(x.g.url || '');
+                const c = el(link ? 'a' : 'div', 'item');
+                if (link) c.href = x.g.url;
+                c.appendChild(el('b', '', x.g.name));
+                if (x.g.note && k !== 'done') c.appendChild(el('div', 'note', x.g.note));
+                const w = el('div', 'when', k === 'soon' ? (x.a ? show(x.a) + ' 開團' : x.g.soon) : x.b ? (k === 'done' ? show(x.b).split('）')[0] + '）結束' : show(x.b) + ' 截止') : '');
+                if (k === 'now' && x.b) { const d = day(x.b) - day(now); if (d <= 3) w.appendChild(el('span', 'left', d <= 0 ? '今天最後一天' : '剩 ' + d + ' 天')); }
+                if (w.textContent) c.appendChild(w);
+                if (link) c.appendChild(el('span', 'go', '前往團購頁'));
+                into.appendChild(c);
+            });
+        });
+        if (!box.now.length) document.getElementById('now').appendChild(el('div', 'empty', '下一團準備中'));
+        document.getElementById('soonBox').hidden = !box.soon.length;
+        document.getElementById('doneBox').hidden = !box.done.length;
+    }
+</script>
+</body>
+</html>

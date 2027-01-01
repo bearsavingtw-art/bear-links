@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>賣場選購指南影片｜Bear handmade</title>
+    <meta name="description" content="Bear handmade 賣場的商品介紹影片，有 44 秒簡單版和 2 分 9 秒詳細版。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bearsavingtw-art.github.io/bear-links/guide.html">
+    <meta property="og:title" content="賣場選購指南影片｜Bear handmade">
+    <meta property="og:description" content="商品介紹影片，有 44 秒簡單版和 2 分 9 秒詳細版。">
+    <meta property="og:image" content="https://bearsavingtw-art.github.io/bear-links/media/shop-guide-short.jpg">
+    <link rel="icon" href="favicon.png" type="image/png">
+    <meta name="theme-color" content="#fcfbf9">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #fcfbf9; color: #5a4d41; font-family: 'Noto Serif TC', serif; }
+        main { max-width: 480px; height: 100vh; height: 100dvh; min-height: 480px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        h1 { margin: 0; font-size: 1.15rem; text-align: center; }
+        button { font-family: inherit; color: inherit; cursor: pointer; }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .tabs button { min-height: 46px; border: 1px solid #d9cbc2; border-radius: 14px; background: #fff; font-size: 1rem; font-weight: 700; }
+        .tabs small { font-size: .82rem; font-weight: 400; margin-left: 4px; }
+        .tabs button[aria-pressed="true"] { background: #8f6a62; border-color: #8f6a62; color: #fff; }
+        video { flex: 1 1 0; min-height: 0; width: 100%; border-radius: 16px; background: #FFF6C4; object-fit: contain; display: block; }
+        .jump { display: none; gap: 8px; overflow-x: auto; flex-shrink: 0; padding-bottom: 2px; }
+        .jump.show { display: flex; }
+        .jump button { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid #d9cbc2; border-radius: 22px; background: #fff; font-size: .92rem; white-space: nowrap; }
+        .store { flex-shrink: 0; display: block; padding: 13px; border-radius: 16px; background: #5a4d41; color: #fff; text-align: center; text-decoration: none; font-weight: 700; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>賣場選購指南</h1>
+    <div class="tabs">
+        <button type="button" data-guide="short" aria-pressed="true">簡單版<small>44 秒</small></button>
+        <button type="button" data-guide="full" aria-pressed="false">詳細版<small>2 分 9 秒</small></button>
+    </div>
+    <video id="v" controls playsinline preload="metadata" poster="media/shop-guide-short.jpg" src="media/shop-guide-short.mp4"></video>
+    <div class="jump" id="jump">
+        <button type="button" data-t="3.3">三種用法</button>
+        <button type="button" data-t="9.7">書衣花色</button>
+        <button type="button" data-t="29.0">配件套餐</button>
+        <button type="button" data-t="47.2">記帳本</button>
+        <button type="button" data-t="54.2">手帳本</button>
+        <button type="button" data-t="67.2">加購小物</button>
+        <button type="button" data-t="83.8">桌面文具</button>
+        <button type="button" data-t="90.8">怎麼下單</button>
+        <button type="button" data-t="102.9">出貨時間</button>
+    </div>
+    <a class="store" href="https://myship.7-11.com.tw/general/detail/GM2502152714662?utm_source=line&utm_medium=social">看懂了，前往賣場</a>
+</main>
+<script>
+    // 影片檔與跳段秒數和首頁的「選購指南」共用，影片重出時兩頁要一起改
+    const v = document.getElementById('v'), jump = document.getElementById('jump');
+    const tabs = document.querySelectorAll('[data-guide]');
+    const play = function () { const p = v.play(); if (p) p.catch(function () {}); };
+    function pick(name) {
+        tabs.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.guide === name); });
+        jump.classList.toggle('show', name === 'full');
+        if (v.getAttribute('src') !== 'media/shop-guide-' + name + '.mp4') {
+            v.poster = 'media/shop-guide-' + name + '.jpg';
+            v.src = 'media/shop-guide-' + name + '.mp4';
+        }
+    }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.guide); play(); }); });
+    jump.addEventListener('click', function (e) {
+        const b = e.target.closest('[data-t]'); if (!b) return;
+        const go = function () { v.currentTime = Number(b.dataset.t); play(); };
+        if (v.readyState > 0) go(); else { v.addEventListener('loadedmetadata', go, { once: true }); v.load(); }
+    });
+    if (location.hash === '#full') pick('full');
+</script>
+</body>
+</html>
