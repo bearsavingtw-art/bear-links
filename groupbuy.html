@@ -29,6 +29,7 @@
         h2 { display: inline-block; font-family: Hand, sans-serif; font-weight: 400; font-size: 1.45rem; line-height: 1.3; padding: 0 6px; margin-bottom: 12px; background: #fff linear-gradient(#FFDCE8, #FFDCE8) 0 92%/100% 40% no-repeat; }
         .item { display: block; background: #fff; border: 2.5px solid #2A2118; border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; color: inherit; text-decoration: none; }
         .item b { display: block; font-size: 1.15rem; font-weight: 900; overflow-wrap: anywhere; }
+        .item .tag { display: inline-block; margin-left: 8px; padding: 1px 9px; border-radius: 10px; background: #DDEDFB; font-size: .8rem; font-weight: 700; vertical-align: 2px; }
         .item .note { color: #5E5140; font-size: .95rem; }
         .item .when { font-weight: 700; color: #7A1F38; font-size: .98rem; }
         .item .left { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 10px; background: #FFE800; color: #2A2118; font-size: .88rem; }
@@ -39,6 +40,19 @@
         .done .item { border-color: #b9b1a6; color: #6b6258; padding: 10px 16px; }
         .done .item b { font-weight: 700; font-size: 1rem; }
         .done .item .when { color: #6b6258; font-weight: 500; }
+        .cal { background: #fff; border: 2.5px solid #2A2118; border-radius: 16px; padding: 8px 8px 10px; }
+        .cal-head { display: flex; align-items: center; justify-content: space-between; }
+        .cal-head strong { font-size: 1.1rem; font-weight: 900; }
+        .cal-head button { width: 44px; height: 44px; border: 0; background: none; color: #2A2118; font: 700 1.8rem/1 'Noto Sans TC', sans-serif; cursor: pointer; }
+        .cal-head button:disabled { opacity: .2; cursor: default; }
+        .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 3px; text-align: center; padding: 4px 0 6px; border-top: 1px solid #DDEDFB; }
+        .week.names { border: 0; padding: 0 0 2px; font-size: .8rem; color: #5E5140; }
+        .d { grid-row: 1; width: 26px; height: 26px; line-height: 26px; margin: 0 auto; border-radius: 50%; font-size: .9rem; }
+        .d.today { background: #FFE800; font-weight: 900; }
+        .bar { height: 22px; line-height: 22px; padding: 0 6px; font-size: .78rem; font-weight: 700; color: #fff; text-align: left; white-space: nowrap; overflow: hidden; }
+        .bar.s { border-radius: 11px 0 0 11px; margin-left: 2px; } .bar.e { border-radius: 0 11px 11px 0; margin-right: 2px; } .bar.s.e { border-radius: 11px; }
+        .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; }
+        .memo { margin: 22px 16px 0 30px; display: inline-block; background: #fff; color: #5E5140; font-size: .95rem; padding: 0 6px; }
         .empty { background: #fff; border: 2.5px dashed #b9b1a6; border-radius: 16px; padding: 16px; color: #5E5140; }
     </style>
 </head>
@@ -47,8 +61,16 @@
     <div class="rings" aria-hidden="true"></div>
     <header><p>Bear 嚴選</p><h1>團購排程</h1></header>
     <section><h2>正在開團</h2><div id="now"></div></section>
+    <section id="calBox"><h2>團購日曆</h2>
+        <div class="cal">
+            <div class="cal-head"><button type="button" id="prev" aria-label="上個月">‹</button><strong id="calTitle" aria-live="polite"></strong><button type="button" id="next" aria-label="下個月">›</button></div>
+            <div class="week names" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+            <div id="cal"></div>
+        </div>
+    </section>
     <section id="soonBox"><h2>即將開團</h2><div id="soon"></div></section>
     <section class="done" id="doneBox"><h2>已結束</h2><div id="done"></div></section>
+    <p class="memo" id="memo" hidden></p>
 </main>
 <script>
     // 資料檔每次都抓最新的，改完重新整理就看得到
@@ -57,43 +79,83 @@
     s.onload = render; s.onerror = function () { window.GROUP_BUYS = []; render(); };
     document.body.appendChild(s);
 
-    function when(t) { return t ? new Date(t.replace(' ', 'T') + (t.length === 10 ? 'T00:00' : '') + ':00+08:00') : null; }
-    function show(t) {
-        const p = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', weekday: 'narrow', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t)
+    function when(t, end) { return t ? new Date(t.replace(' ', 'T') + (t.length === 10 ? (end ? 'T23:59' : 'T00:00') : '') + (end ? ':59' : ':00') + '+08:00') : null; }
+    function show(t, d) {
+        const p = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', month: 'numeric', day: 'numeric', weekday: 'narrow', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d)
             .reduce(function (o, x) { o[x.type] = x.value; return o; }, {});
-        return p.month + '/' + p.day + '（' + p.weekday + '）' + p.hour + ':' + p.minute;
+        return p.month + '/' + p.day + '（' + p.weekday + '）' + (t.length > 10 ? p.hour + ':' + p.minute : '');
     }
+    function range(x) { return [x.a && show(x.g.start, x.a), x.b && show(x.g.end, x.b)].filter(Boolean).join('－'); }
     function day(t) { return Math.floor((t.getTime() + 8 * 36e5) / 864e5); }
     function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
     function render() {
         const now = new Date(), box = { now: [], soon: [], done: [] };
         (window.GROUP_BUYS || []).forEach(function (g) {
-            const a = when(g.start), b = when(g.end);
-            const k = b && now > b ? 'done' : (a ? now >= a : !g.soon) ? 'now' : 'soon';
+            const a = when(g.start), b = when(g.end, true);
+            const k = g.done || (b && now > b) ? 'done' : (a ? now >= a : !g.soon) ? 'now' : 'soon';
             box[k].push({ g: g, a: a, b: b });
         });
         const far = 9e15, t = function (d) { return d ? d.getTime() : far; };
         box.now.sort(function (x, y) { return t(x.b) - t(y.b); });
         box.soon.sort(function (x, y) { return t(x.a) - t(y.a); });
         box.done.sort(function (x, y) { return t(y.b) - t(x.b); });
+        const colors = ['#9E6B7D', '#4F7C82', '#A85632', '#5F77A0', '#736B96'];
+        box.now.concat(box.soon).sort(function (x, y) { return t(x.a) - t(y.a); }).forEach(function (x, i) { x.color = colors[i % colors.length]; });
         Object.keys(box).forEach(function (k) {
             const into = document.getElementById(k); into.textContent = '';
             box[k].forEach(function (x) {
                 const link = k === 'now' && /^https:\/\//.test(x.g.url || '');
                 const c = el(link ? 'a' : 'div', 'item');
                 if (link) c.href = x.g.url;
-                c.appendChild(el('b', '', x.g.name));
+                const n = el('b', '', x.g.name); if (x.g.tag) n.appendChild(el('span', 'tag', x.g.tag)); else if (x.color) n.prepend(el('span', 'dot')); const o = n.querySelector('span'); if (o && x.color) { o.style.background = x.color; o.style.color = '#fff'; } c.appendChild(n);
                 if (x.g.note && k !== 'done') c.appendChild(el('div', 'note', x.g.note));
-                const w = el('div', 'when', k === 'soon' ? (x.a ? show(x.a) + ' 開團' : x.g.soon) : x.b ? (k === 'done' ? show(x.b).split('）')[0] + '）結束' : show(x.b) + ' 截止') : '');
+                const w = el('div', 'when', k === 'now' ? (x.b ? show(x.g.end, x.b) + ' 截止' : '') : range(x) || x.g.soon);
                 if (k === 'now' && x.b) { const d = day(x.b) - day(now); if (d <= 3) w.appendChild(el('span', 'left', d <= 0 ? '今天最後一天' : '剩 ' + d + ' 天')); }
                 if (w.textContent) c.appendChild(w);
                 if (link) c.appendChild(el('span', 'go', '前往團購頁'));
                 into.appendChild(c);
             });
         });
+        drawCal(box);
+        const memo = document.getElementById('memo'); memo.textContent = window.GROUP_BUY_NOTE || ''; memo.hidden = !window.GROUP_BUY_NOTE;
         if (!box.now.length) document.getElementById('now').appendChild(el('div', 'empty', '下一團準備中'));
         document.getElementById('soonBox').hidden = !box.soon.length;
         document.getElementById('doneBox').hidden = !box.done.length;
+    }
+
+    // 月曆：d 是從 1970 年起算的第幾天（台灣日期），每週一列，團購畫成橫條
+    let month = null;
+    function num(y, m, d) { return Date.UTC(y, m, d) / 864e5; }
+    function ym(d) { const x = new Date(d * 864e5); return x.getUTCFullYear() * 12 + x.getUTCMonth(); }
+    function drawCal(box) {
+        const all = box.now.concat(box.soon, box.done).filter(function (x) { return x.a && x.b; })
+            .map(function (x) { return { g: x.g, color: x.color || '#8A8178', a: day(x.a), b: day(x.b) }; })
+            .sort(function (x, y) { return x.a - y.a || x.b - y.b; });
+        document.getElementById('calBox').hidden = !all.length; if (!all.length) return;
+        const today = day(new Date()), min = Math.min.apply(null, all.map(function (x) { return ym(x.a); }).concat(ym(today))), max = Math.max.apply(null, all.map(function (x) { return ym(x.b); }).concat(ym(today)));
+        if (month === null) month = ym(today);
+        const y = Math.floor(month / 12), m = month % 12, first = num(y, m, 1), last = num(y, m + 1, 1) - 1;
+        document.getElementById('calTitle').textContent = y + ' 年 ' + (m + 1) + ' 月';
+        const cal = document.getElementById('cal'); cal.textContent = '';
+        for (let w = first - new Date(first * 864e5).getUTCDay(); w <= last; w += 7) {
+            const row = el('div', 'week');
+            for (let i = 0; i < 7; i++) {
+                const d = w + i; if (d < first || d > last) continue;
+                const c = el('span', 'd' + (d === today ? ' today' : ''), String(d - first + 1)); c.style.gridColumn = i + 1; row.appendChild(c);
+            }
+            const lanes = [];
+            all.forEach(function (x) {
+                const s = Math.max(x.a, w, first), e = Math.min(x.b, w + 6, last); if (s > e) return;
+                let n = 0; while (lanes[n] >= s) n++; lanes[n] = e;
+                const name = x.g.short || x.g.name, b = el('div', 'bar' + (s === x.a ? ' s' : '') + (e === x.b ? ' e' : ''), e - s ? name : '');
+                b.title = name; b.style.cssText = 'grid-row:' + (n + 2) + ';grid-column:' + (s - w + 1) + '/' + (e - w + 2) + ';background:' + x.color;
+                row.appendChild(b);
+            });
+            cal.appendChild(row);
+        }
+        const p = document.getElementById('prev'), q = document.getElementById('next');
+        p.disabled = month <= min; q.disabled = month >= max;
+        p.onclick = function () { month--; drawCal(box); }; q.onclick = function () { month++; drawCal(box); };
     }
 </script>
 </body>
